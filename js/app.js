@@ -31,11 +31,11 @@ import {
    ========================================================================== */
 const CONTACT_CONFIG = {
   // آدرس وب‌اپ Google Apps Script خود را پس از Deploy در اینجا قرار دهید:
-  googleSheetWebhookUrl: "",
+  googleSheetWebhookUrl: "https://script.google.com/macros/s/AKfycbzPFkO6Jw6KZEebgU1uHqrcm8Xy9YWGOH6LyFm8SBO97lkGPXWJ3orizvnBuMEXRKMo/exec",
   // لینک حساب یا کانال پیام‌رسان بله:
-  baleUrl: "https://ble.ir/YOUR_BALE_ID",
+  baleUrl: "https://ble.ir/pardisrahisho_pr",
   // لینک حساب یا کانال تلگرام:
-  telegramUrl: "https://t.me/YOUR_TELEGRAM_ID"
+  telegramUrl: "https://t.me/alone_knight1380"
 };
 
 const THEME_STORAGE_KEY = "atlas_theme_v2";
