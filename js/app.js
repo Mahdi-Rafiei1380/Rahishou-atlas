@@ -1,14 +1,23 @@
 /**
- * Core Application Logic: State, Fetch Loader, Deep Linking, Themes & Native Persian Search
+ * Core Application Logic: Config, State, Fetch Loader, Deep Linking,
+ * Light/Dark Glassmorphism Toggle, Native Persian Search & Google Sheets Feedback
  */
 import {
   $,
   toFa,
   refreshIcons,
+  initSmoothMotion,
+  smoothScrollTop,
   runWithTransition,
+  animateHomeEntrance,
+  animateDetailEntrance,
+  animateMatrixEntrance,
   showToast,
   closeDrawer,
   bindDrawerEvents,
+  openFeedbackModal,
+  closeFeedbackModal,
+  getActiveFeedbackItem,
   renderHomeView,
   renderCategoryStrip,
   renderSubfilterBar,
@@ -17,8 +26,19 @@ import {
   renderMatrixView
 } from "./ui.js";
 
-const STYLE_STORAGE_KEY = "atlas_ui_style_v1";
-const VALID_STYLES = new Set(["liquid", "glass", "spatial"]);
+/* ==========================================================================
+   تنظیمات ارتباط با ما و اتصال به Google Sheets (لطفاً مقادیر خود را جایگزین کنید)
+   ========================================================================== */
+const CONTACT_CONFIG = {
+  // آدرس وب‌اپ Google Apps Script خود را پس از Deploy در اینجا قرار دهید:
+  googleSheetWebhookUrl: "",
+  // لینک حساب یا کانال پیام‌رسان بله:
+  baleUrl: "https://ble.ir/YOUR_BALE_ID",
+  // لینک حساب یا کانال تلگرام:
+  telegramUrl: "https://t.me/YOUR_TELEGRAM_ID"
+};
+
+const THEME_STORAGE_KEY = "atlas_theme_v2";
 const DATA_URL = "./data/atlas-data.json";
 
 const MACRO_THEMES = {
@@ -105,7 +125,7 @@ const state = {
   ready: false,
   view: "home",        // "home" | "tree" | "matrix"
   mode: "macro",       // "macro" | "domain"
-  style: "liquid",     // "liquid" | "glass" | "spatial"
+  theme: "light",      // "light" | "dark"
   selectedMacro: "",
   selectedDomain: "",
   query: "",
@@ -115,7 +135,7 @@ const state = {
   currentId: ""
 };
 
-/* Native Persian Search Normalization (ي/ی, ك/ک, zero-width spaces) */
+/* Native Persian Search Normalization (ي/ی, ك/ک) */
 function norm(s) {
   return String(s ?? "")
     .replace(/[يى]/g, "ی")
@@ -126,30 +146,42 @@ function norm(s) {
     .trim();
 }
 
-/* Style Persistence */
-function loadSavedStyle() {
+/* Light / Dark Theme Management */
+function loadSavedTheme() {
   try {
-    const saved = window.localStorage.getItem(STYLE_STORAGE_KEY);
-    if (saved && VALID_STYLES.has(saved)) return saved;
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
   } catch (_) {}
-  return "liquid";
+  if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+    return "dark";
+  }
+  return "light";
 }
 
-function applyStyle(styleName, persist) {
-  const next = VALID_STYLES.has(styleName) ? styleName : "liquid";
-  state.style = next;
-  document.documentElement.setAttribute("data-style", next);
-  document.querySelectorAll("[data-style-choice]").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.styleChoice === next);
-  });
+function applyThemeMode(themeName, persist) {
+  const next = themeName === "dark" ? "dark" : "light";
+  state.theme = next;
+  document.documentElement.setAttribute("data-theme", next);
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", next === "dark" ? "#0b1120" : "#eef2f7");
+
+  const btn = $("themeToggleBtn");
+  if (btn) {
+    const isDark = next === "dark";
+    btn.title = isDark ? "تغییر به حالت روشن" : "تغییر به حالت تاریک";
+    btn.innerHTML = `<i data-lucide="${isDark ? "sun" : "moon"}" aria-hidden="true"></i>`;
+    refreshIcons();
+  }
+
   if (persist) {
     try {
-      window.localStorage.setItem(STYLE_STORAGE_KEY, next);
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch (_) {}
   }
 }
 
-/* Accent Theme Sync */
+/* Dynamic Accent Color Sync */
 function applyAccentTheme(item) {
   const t = state.mode === "macro"
     ? (MACRO_THEMES[item ? item.macro : macros[0]] || MACRO_THEMES[macros[0]])
@@ -299,11 +331,12 @@ function render(opts = {}) {
             state.openPrimary = first.macro;
             state.openSecondary = first.domain;
           }
-          render({ animate: true });
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          render({ animate: true, animateDetail: true });
+          smoothScrollTop();
         }
       });
       if (!opts.skipHistory) syncUrlWithState(Boolean(opts.replaceHistory));
+      if (opts.animateHome) animateHomeEntrance();
     } else if (isTree) {
       const visible = getFilteredItems();
       syncCurrentWithVisible(visible);
@@ -327,7 +360,7 @@ function render(opts = {}) {
               state.openSecondary = first.domain;
             }
           }
-          render();
+          render({ animateDetail: true });
         },
         onToggleDomain: (d) => {
           state.selectedDomain = state.selectedDomain === d ? "" : d;
@@ -340,7 +373,7 @@ function render(opts = {}) {
               state.openSecondary = first.axis;
             }
           }
-          render();
+          render({ animateDetail: true });
         }
       });
 
@@ -353,15 +386,15 @@ function render(opts = {}) {
         DOMAIN_THEMES,
         onFilterDomain: (d) => {
           state.selectedDomain = d;
-          render();
+          render({ animateDetail: true });
         },
         onFilterMacro: (m) => {
           state.selectedMacro = m;
-          render();
+          render({ animateDetail: true });
         }
       });
 
-      renderTreeOnly(visible);
+      renderTreeOnly(visible, false);
 
       const current = byId[state.currentId];
       if (current) applyAccentTheme(current);
@@ -379,11 +412,12 @@ function render(opts = {}) {
           state.selectedDomain = "";
           state.openPrimary = cur.macro;
           state.openSecondary = cur.domain;
-          render();
+          render({ animateDetail: true });
         },
-        onSelectItem: (id) => selectItem(id)
+        onSelectItem: (id) => selectItem(id, { animateDetail: true })
       });
 
+      if (opts.animateDetail) animateDetailEntrance();
       if (!opts.skipHistory) syncUrlWithState(Boolean(opts.replaceHistory));
     } else if (isMatrix) {
       closeDrawer();
@@ -405,7 +439,8 @@ function render(opts = {}) {
             state.openPrimary = first.macro;
             state.openSecondary = first.domain;
           }
-          render({ animate: true });
+          render({ animate: true, animateDetail: true });
+          smoothScrollTop();
         },
         onJumpCell: (m, d) => {
           state.view = "tree";
@@ -420,10 +455,12 @@ function render(opts = {}) {
             state.openPrimary = first.macro;
             state.openSecondary = first.domain;
           }
-          render({ animate: true });
+          render({ animate: true, animateDetail: true });
+          smoothScrollTop();
         }
       });
       if (!opts.skipHistory) syncUrlWithState(Boolean(opts.replaceHistory));
+      animateMatrixEntrance();
     }
 
     refreshIcons();
@@ -436,7 +473,7 @@ function render(opts = {}) {
   }
 }
 
-function renderTreeOnly(visible) {
+function renderTreeOnly(visible, animateBranches = true) {
   renderTreeList({
     state,
     items,
@@ -445,6 +482,7 @@ function renderTreeOnly(visible) {
     domains,
     MACRO_THEMES,
     DOMAIN_THEMES,
+    animateBranches,
     onTogglePrimary: (k) => {
       state.expandAll = false;
       if (state.openPrimary === k) {
@@ -454,17 +492,17 @@ function renderTreeOnly(visible) {
         const first = visible.find((x) => (state.mode === "macro" ? x.macro === k : x.domain === k));
         if (first) state.openSecondary = state.mode === "macro" ? first.domain : first.axis;
       }
-      renderTreeOnly(visible);
+      renderTreeOnly(visible, true);
       refreshIcons();
     },
     onToggleSecondary: (p, s) => {
       state.expandAll = false;
       state.openPrimary = p;
       state.openSecondary = state.openSecondary === s ? "" : s;
-      renderTreeOnly(visible);
+      renderTreeOnly(visible, true);
       refreshIcons();
     },
-    onSelectItem: (id) => selectItem(id)
+    onSelectItem: (id) => selectItem(id, { animateDetail: true })
   });
 }
 
@@ -508,18 +546,74 @@ function applyItemFromHistory(id) {
     state.openPrimary = item.domain;
     state.openSecondary = item.axis;
   }
-  render({ skipHistory: true });
+  render({ skipHistory: true, animateDetail: true });
+}
+
+/* Google Sheets Feedback Submission */
+async function handleFeedbackSubmit(e) {
+  e.preventDefault();
+  const message = $("fbMessage").value.trim();
+  if (!message) {
+    showToast("لطفاً متن نظر یا پیشنهاد خود را وارد کنید.");
+    return;
+  }
+
+  const webhook = (CONTACT_CONFIG.googleSheetWebhookUrl || "").trim();
+  if (!webhook) {
+    showToast("آدرس Google Sheets هنوز در فایل js/app.js تنظیم نشده است.");
+    return;
+  }
+
+  const submitBtn = $("fbSubmitBtn");
+  submitBtn.disabled = true;
+
+  const ctxItem = getActiveFeedbackItem();
+  const payload = {
+    timestamp: new Date().toISOString(),
+    name: $("fbName").value.trim(),
+    contact: $("fbContact").value.trim(),
+    type: $("fbType").value,
+    message,
+    subaxisId: ctxItem ? ctxItem.id : "",
+    subaxisTitle: ctxItem ? ctxItem.subaxis : "",
+    macro: ctxItem ? ctxItem.macro : "",
+    domain: ctxItem ? ctxItem.domain : "",
+    pageUrl: window.location.href
+  };
+
+  try {
+    await fetch(webhook, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    $("feedbackForm").reset();
+    closeFeedbackModal();
+    showToast("پیام شما با موفقیت ثبت شد. سپاس از همراهی شما!");
+  } catch (err) {
+    console.error("Feedback submit error:", err);
+    showToast("خطا در ارسال پیام. لطفاً اتصال اینترنت خود را بررسی کنید.");
+  } finally {
+    submitBtn.disabled = false;
+  }
 }
 
 /* Wire Static Controls */
 function bindGlobalControls() {
   bindDrawerEvents();
 
+  // Wire social links from CONTACT_CONFIG
+  const baleEl = $("baleLink");
+  const tgEl = $("telegramLink");
+  if (baleEl) baleEl.href = CONTACT_CONFIG.baleUrl || "#";
+  if (tgEl) tgEl.href = CONTACT_CONFIG.telegramUrl || "#";
+
   const goHome = () => {
     if (!state.ready) return;
     state.view = "home";
-    render({ animate: true });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    render({ animate: true, animateHome: true });
+    smoothScrollTop();
   };
 
   const enterTree = () => {
@@ -534,13 +628,15 @@ function bindGlobalControls() {
         state.openSecondary = first.domain;
       }
     }
-    render({ animate: true });
+    render({ animate: true, animateDetail: true });
+    smoothScrollTop();
   };
 
   const enterMatrix = () => {
     if (!state.ready) return;
     state.view = "matrix";
     render({ animate: true });
+    smoothScrollTop();
   };
 
   $("brandHomeBtn").addEventListener("click", goHome);
@@ -549,6 +645,12 @@ function bindGlobalControls() {
   $("viewMatrixBtn").addEventListener("click", enterMatrix);
   $("homeEnterTreeBtn").addEventListener("click", enterTree);
   $("homeEnterMatrixBtn").addEventListener("click", enterMatrix);
+
+  $("themeToggleBtn").addEventListener("click", () => {
+    const next = state.theme === "dark" ? "light" : "dark";
+    runWithTransition(() => applyThemeMode(next, true));
+    showToast(next === "dark" ? "حالت تاریک فعال شد." : "حالت روشن فعال شد.");
+  });
 
   $("homeSearchForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -559,21 +661,8 @@ function bindGlobalControls() {
     state.selectedDomain = "";
     state.query = q;
     $("searchInput").value = q;
-    render({ animate: true });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  document.querySelectorAll("[data-style-choice]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const choice = btn.dataset.styleChoice;
-      runWithTransition(() => applyStyle(choice, true));
-      const labels = {
-        liquid: "سبک Liquid Glass فعال شد.",
-        glass: "سبک Glassmorphism فعال شد.",
-        spatial: "سبک Spatial فعال شد."
-      };
-      showToast(labels[choice] || "سبک ظاهری تغییر کرد.");
-    });
+    render({ animate: true, animateDetail: true });
+    smoothScrollTop();
   });
 
   $("modeMacroBtn").addEventListener("click", () => {
@@ -619,9 +708,16 @@ function bindGlobalControls() {
 
   $("expandToggleBtn").addEventListener("click", () => {
     state.expandAll = !state.expandAll;
-    renderTreeOnly(getFilteredItems());
+    renderTreeOnly(getFilteredItems(), true);
     refreshIcons();
   });
+
+  $("openContactModalBtn").addEventListener("click", () => openFeedbackModal(null));
+  $("closeFeedbackModalBtn").addEventListener("click", closeFeedbackModal);
+  $("feedbackModalBackdrop").addEventListener("click", (e) => {
+    if (e.target === $("feedbackModalBackdrop")) closeFeedbackModal();
+  });
+  $("feedbackForm").addEventListener("submit", handleFeedbackSubmit);
 
   $("retryLoadBtn").addEventListener("click", () => loadAtlasData());
 
@@ -685,6 +781,7 @@ async function loadAtlasData() {
       state.currentId = target.id;
       state.openPrimary = target.macro;
       state.openSecondary = target.domain;
+      render({ replaceHistory: true, animateDetail: true });
     } else {
       const defaultItem = items.find((x) => x.macro === macros[0]) || items[0];
       state.view = "home";
@@ -694,9 +791,8 @@ async function loadAtlasData() {
         state.openPrimary = defaultItem.macro;
         state.openSecondary = defaultItem.domain;
       }
+      render({ replaceHistory: true, animateHome: true });
     }
-
-    render({ replaceHistory: true });
   } catch (err) {
     state.ready = false;
     $("loadingView").hidden = true;
@@ -707,7 +803,10 @@ async function loadAtlasData() {
 }
 
 /* Bootstrap */
-applyStyle(loadSavedStyle(), false);
+applyThemeMode(loadSavedTheme(), false);
 bindGlobalControls();
 loadAtlasData();
-window.addEventListener("load", refreshIcons);
+window.addEventListener("load", () => {
+  refreshIcons();
+  initSmoothMotion();
+});

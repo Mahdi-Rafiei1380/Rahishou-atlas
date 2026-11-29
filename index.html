@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl" data-style="liquid">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -13,7 +13,7 @@
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="درخت فرصت‌های فناورانه | راهی‌شو" />
   <meta name="twitter:description" content="کاوشگر تعاملی کلان‌محورهای دانشمند و حوزه‌های تخصصی فناوری." />
-  <meta name="theme-color" content="#f4f6f9" />
+  <meta name="theme-color" content="#eef2f7" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,6 +22,9 @@
   <link rel="stylesheet" href="css/themes.css" />
   <link rel="stylesheet" href="css/components.css" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
 </head>
 <body>
   <div class="ambient-mesh" aria-hidden="true"></div>
@@ -63,205 +66,285 @@
           </div>
         </div>
 
-        <div class="style-switcher" role="group" aria-label="انتخاب سبک ظاهری">
-          <div class="segmented">
-            <button type="button" class="style-btn active" id="styleLiquidBtn" data-style-choice="liquid" title="سبک Liquid Glass (پیش‌فرض)">Liquid Glass</button>
-            <button type="button" class="style-btn" id="styleGlassBtn" data-style-choice="glass" title="سبک Glassmorphism">Glassmorphism</button>
-            <button type="button" class="style-btn" id="styleSpatialBtn" data-style-choice="spatial" title="سبک Spatial (visionOS)">Spatial</button>
-          </div>
-        </div>
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="تغییر حالت روشن و تاریک" title="تغییر به حالت تاریک">
+          <i data-lucide="moon" id="themeToggleIcon" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Loading Skeleton State -->
-  <section class="wrap state-view" id="loadingView" aria-label="در حال بارگذاری داده‌ها" aria-busy="true">
-    <div class="skeleton-hero">
-      <div class="sk sk-pill"></div>
-      <div class="sk sk-title"></div>
-      <div class="sk sk-line"></div>
-      <div class="sk sk-search"></div>
-      <div class="sk-stats-row">
-        <div class="sk sk-stat"></div>
-        <div class="sk sk-stat"></div>
-        <div class="sk sk-stat"></div>
-        <div class="sk sk-stat"></div>
+  <div class="page-shell">
+    <!-- Loading Skeleton State -->
+    <section class="wrap state-view" id="loadingView" aria-label="در حال بارگذاری داده‌ها" aria-busy="true">
+      <div class="skeleton-hero">
+        <div class="sk sk-pill"></div>
+        <div class="sk sk-title"></div>
+        <div class="sk sk-line"></div>
+        <div class="sk sk-search"></div>
+        <div class="sk-stats-row">
+          <div class="sk sk-stat"></div>
+          <div class="sk sk-stat"></div>
+          <div class="sk sk-stat"></div>
+          <div class="sk sk-stat"></div>
+        </div>
       </div>
-    </div>
-    <div class="sk-grid">
-      <div class="sk sk-card"></div>
-      <div class="sk sk-card"></div>
-      <div class="sk sk-card"></div>
-      <div class="sk sk-card"></div>
-    </div>
-  </section>
+      <div class="sk-grid">
+        <div class="sk sk-card"></div>
+        <div class="sk sk-card"></div>
+        <div class="sk sk-card"></div>
+        <div class="sk sk-card"></div>
+      </div>
+    </section>
 
-  <!-- Offline / Fetch Error State -->
-  <section class="wrap state-view" id="errorView" hidden aria-live="assertive">
-    <div class="error-card">
-      <div class="error-icon" aria-hidden="true"><i data-lucide="wifi-off"></i></div>
-      <h2>امکان بارگذاری داده‌های اطلس وجود ندارد</h2>
-      <p id="errorMessage">
-        فایل <code>data/atlas-data.json</code> بارگذاری نشد. اگر فایل <code>index.html</code> را به‌صورت مستقیم از روی رایانه (پروتکل <code>file://</code>) باز کرده‌اید، مرورگر به دلایل امنیتی اجازه خواندن فایل JSON را نمی‌دهد.
-      </p>
-      <div class="error-tip">
-        برای اجرای محلی، در پوشه پروژه دستور <code>python3 -m http.server 8080</code> یا <code>npx serve</code> را اجرا کرده و آدرس <code>http://localhost:8080</code> را باز کنید.
+    <!-- Offline / Fetch Error State -->
+    <section class="wrap state-view" id="errorView" hidden aria-live="assertive">
+      <div class="error-card">
+        <div class="error-icon" aria-hidden="true"><i data-lucide="wifi-off"></i></div>
+        <h2>امکان بارگذاری داده‌های اطلس وجود ندارد</h2>
+        <p id="errorMessage">
+          فایل <code>data/atlas-data.json</code> بارگذاری نشد. اگر فایل <code>index.html</code> را به‌صورت مستقیم از روی رایانه (پروتکل <code>file://</code>) باز کرده‌اید، مرورگر به دلایل امنیتی اجازه خواندن فایل JSON را نمی‌دهد.
+        </p>
+        <div class="error-tip">
+          برای اجرای محلی، در پوشه پروژه دستور <code>python3 -m http.server 8080</code> یا <code>npx serve</code> را اجرا کرده و آدرس <code>http://localhost:8080</code> را باز کنید.
+        </div>
+        <button type="button" class="cta-primary" id="retryLoadBtn">
+          <i data-lucide="refresh-cw" aria-hidden="true"></i>
+          تلاش مجدد برای بارگذاری
+        </button>
       </div>
-      <button type="button" class="cta-primary" id="retryLoadBtn">
-        <i data-lucide="refresh-cw" aria-hidden="true"></i>
-        تلاش مجدد برای بارگذاری
+    </section>
+
+    <!-- Home / Landing View -->
+    <section class="wrap home-view" id="homeView" hidden aria-label="صفحه خانه اطلس فرصت‌های فناورانه">
+      <div class="home-hero">
+        <span class="home-kicker">
+          <span class="home-kicker-dot" aria-hidden="true"></span>
+          اطلس تعاملی راهی‌شو — ساختار کلان‌محورهای دانشمند
+        </span>
+        <h2 class="home-title">کاوشگر هوشمند فرصت‌های فناورانه و صنعتی</h2>
+        <p class="home-lead">
+          نقشه جامع مسئله‌های واقعی صنعت و فرصت‌های توسعه محصول در قالب ۸ کلان‌محور دانشمند و ۹ حوزه تخصصی؛ برای انتخاب دقیق ایده، شناخت مشتریان بالقوه و تعریف خروجی‌های قابل سنجش در دوره رشد.
+        </p>
+
+        <form class="home-search-form" id="homeSearchForm" role="search">
+          <div class="home-search-box">
+            <span class="home-search-icon" aria-hidden="true"><i data-lucide="search"></i></span>
+            <input id="homeSearchInput" class="home-search-input" type="search" placeholder="جست‌وجوی سریع در کلان‌محورها، حوزه‌ها، ریزمحورها یا نمونه محصولات..." autocomplete="off" />
+          </div>
+          <button type="submit" class="home-search-submit">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            جست‌وجو در درخت
+          </button>
+        </form>
+
+        <div class="home-cta-row">
+          <button type="button" class="cta-primary" id="homeEnterTreeBtn">
+            <i data-lucide="list-tree" aria-hidden="true"></i>
+            ورود به کاوشگر درختی
+          </button>
+          <button type="button" class="cta-secondary" id="homeEnterMatrixBtn">
+            <i data-lucide="layout-grid" aria-hidden="true"></i>
+            مشاهده ماتریس تطبیق کلان‌محورها
+          </button>
+        </div>
+
+        <div class="home-stats-grid" aria-label="آمار کلیدی اطلس">
+          <div class="home-stat-item">
+            <span class="home-stat-num" id="statMacros">۸</span>
+            <span class="home-stat-label">کلان‌محور دانشمند</span>
+          </div>
+          <div class="home-stat-item">
+            <span class="home-stat-num" id="statDomains">۹</span>
+            <span class="home-stat-label">حوزه تخصصی</span>
+          </div>
+          <div class="home-stat-item">
+            <span class="home-stat-num" id="statAxes">—</span>
+            <span class="home-stat-label">محور اصلی</span>
+          </div>
+          <div class="home-stat-item">
+            <span class="home-stat-num" id="statLeaves">—</span>
+            <span class="home-stat-label">ریزمحور فناورانه</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="home-section-head">
+          <h2>دسترسی مستقیم به کلان‌محورهای دانشمند</h2>
+          <p>روی هر کلان‌محور کلیک کنید تا مستقیماً وارد شاخه مربوطه در کاوشگر درختی شوید.</p>
+        </div>
+        <div class="home-macro-grid" id="homeMacroGrid"></div>
+      </div>
+    </section>
+
+    <!-- Explorer Category Strip (Unified 4x2 Macros & 3x3 Domains) -->
+    <section class="strip-wrap" id="stripSection" hidden aria-label="انتخاب دسته‌بندی اصلی">
+      <div class="wrap">
+        <div class="strip-header">
+          <div class="strip-title">
+            <span id="stripTitleText">کلان‌محورهای دانشمند</span>
+            <span class="strip-title-badge" id="stripBadgeText">۸ کلان‌محور</span>
+          </div>
+          <button type="button" class="reset-btn" id="resetFilterBtn" hidden>
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            نمایش همه فرصت‌ها
+          </button>
+        </div>
+        <div id="categoryStrip"></div>
+      </div>
+    </section>
+
+    <!-- Explorer Second-Layer Cross Filter -->
+    <section class="subfilter-wrap" id="subfilterSection" hidden aria-label="فیلتر لایه دوم">
+      <div class="wrap">
+        <div class="subfilter-bar" id="subfilterBar"></div>
+      </div>
+    </section>
+
+    <!-- Mobile Slide-over Drawer Trigger Bar -->
+    <div class="wrap mobile-drawer-bar" id="mobileDrawerBar" hidden>
+      <button type="button" class="mobile-drawer-trigger" id="openDrawerBtn" aria-controls="treeDrawer" aria-expanded="false">
+        <i data-lucide="panel-right-open" aria-hidden="true"></i>
+        <span>فهرست درختی محورها و جست‌وجو</span>
+        <span class="mobile-drawer-badge" id="mobileCountBadge"></span>
       </button>
     </div>
-  </section>
 
-  <!-- Home / Landing View -->
-  <section class="wrap home-view" id="homeView" hidden aria-label="صفحه خانه اطلس فرصت‌های فناورانه">
-    <div class="home-hero">
-      <span class="home-kicker">
-        <span class="home-kicker-dot" aria-hidden="true"></span>
-        اطلس تعاملی راهی‌شو — ساختار کلان‌محورهای دانشمند
-      </span>
-      <h2 class="home-title">کاوشگر هوشمند فرصت‌های فناورانه و صنعتی</h2>
-      <p class="home-lead">
-        نقشه جامع مسئله‌های واقعی صنعت و فرصت‌های توسعه محصول در قالب ۸ کلان‌محور دانشمند و ۹ حوزه تخصصی؛ برای انتخاب دقیق ایده، شناخت مشتریان بالقوه و تعریف خروجی‌های قابل سنجش در دوره رشد.
-      </p>
+    <!-- Mobile Drawer Backdrop -->
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden aria-hidden="true"></div>
 
-      <form class="home-search-form" id="homeSearchForm" role="search">
-        <div class="home-search-box">
-          <span class="home-search-icon" aria-hidden="true"><i data-lucide="search"></i></span>
-          <input id="homeSearchInput" class="home-search-input" type="search" placeholder="جست‌وجوی سریع در کلان‌محورها، حوزه‌ها، ریزمحورها یا نمونه محصولات..." autocomplete="off" />
-        </div>
-        <button type="submit" class="home-search-submit">
-          <i data-lucide="arrow-left" aria-hidden="true"></i>
-          جست‌وجو در درخت
-        </button>
-      </form>
-
-      <div class="home-cta-row">
-        <button type="button" class="cta-primary" id="homeEnterTreeBtn">
-          <i data-lucide="list-tree" aria-hidden="true"></i>
-          ورود به کاوشگر درختی
-        </button>
-        <button type="button" class="cta-secondary" id="homeEnterMatrixBtn">
-          <i data-lucide="layout-grid" aria-hidden="true"></i>
-          مشاهده ماتریس تطبیق کلان‌محورها
-        </button>
-      </div>
-
-      <div class="home-stats-grid" aria-label="آمار کلیدی اطلس">
-        <div class="home-stat-item">
-          <span class="home-stat-num" id="statMacros">۸</span>
-          <span class="home-stat-label">کلان‌محور دانشمند</span>
-        </div>
-        <div class="home-stat-item">
-          <span class="home-stat-num" id="statDomains">۹</span>
-          <span class="home-stat-label">حوزه تخصصی</span>
-        </div>
-        <div class="home-stat-item">
-          <span class="home-stat-num" id="statAxes">—</span>
-          <span class="home-stat-label">محور اصلی</span>
-        </div>
-        <div class="home-stat-item">
-          <span class="home-stat-num" id="statLeaves">—</span>
-          <span class="home-stat-label">ریزمحور فناورانه</span>
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <div class="home-section-head">
-        <h2>دسترسی مستقیم به کلان‌محورهای دانشمند</h2>
-        <p>روی هر کلان‌محور کلیک کنید تا مستقیماً وارد شاخه مربوطه در کاوشگر درختی شوید.</p>
-      </div>
-      <div class="home-macro-grid" id="homeMacroGrid"></div>
-    </div>
-  </section>
-
-  <!-- Explorer Category Strip -->
-  <section class="strip-wrap" id="stripSection" hidden aria-label="انتخاب دسته‌بندی اصلی">
-    <div class="wrap">
-      <div class="strip-header">
-        <div class="strip-title">
-          <span id="stripTitleText">کلان‌محورهای دانشمند</span>
-          <span class="strip-title-badge" id="stripBadgeText">۸ کلان‌محور</span>
-        </div>
-        <button type="button" class="reset-btn" id="resetFilterBtn" hidden>
-          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
-          نمایش همه فرصت‌ها
-        </button>
-      </div>
-      <div id="categoryStrip"></div>
-    </div>
-  </section>
-
-  <!-- Explorer Second-Layer Cross Filter -->
-  <section class="subfilter-wrap" id="subfilterSection" hidden aria-label="فیلتر لایه دوم">
-    <div class="wrap">
-      <div class="subfilter-bar" id="subfilterBar"></div>
-    </div>
-  </section>
-
-  <!-- Mobile Slide-over Drawer Trigger Bar (visible < 900px in Explorer) -->
-  <div class="wrap mobile-drawer-bar" id="mobileDrawerBar" hidden>
-    <button type="button" class="mobile-drawer-trigger" id="openDrawerBtn" aria-controls="treeDrawer" aria-expanded="false">
-      <i data-lucide="panel-right-open" aria-hidden="true"></i>
-      <span>فهرست درختی محورها و جست‌وجو</span>
-      <span class="mobile-drawer-badge" id="mobileCountBadge"></span>
-    </button>
-  </div>
-
-  <!-- Mobile Drawer Backdrop -->
-  <div class="drawer-backdrop" id="drawerBackdrop" hidden aria-hidden="true"></div>
-
-  <!-- Explorer Main Workspace -->
-  <main class="wrap explorer" id="explorerView" hidden>
-    <aside class="tree-card" id="treeDrawer" aria-label="درخت محورها و ریزمحورها">
-      <div class="drawer-mobile-head">
-        <span class="drawer-mobile-title">
-          <i data-lucide="list-tree" aria-hidden="true"></i>
-          درخت محورها و ریزمحورها
-        </span>
-        <button type="button" class="drawer-close-btn" id="closeDrawerBtn" aria-label="بستن فهرست">
-          <i data-lucide="x" aria-hidden="true"></i>
-        </button>
-      </div>
-      <div class="tree-header">
-        <div class="search-wrap">
-          <span class="search-icon" aria-hidden="true"><i data-lucide="search"></i></span>
-          <input id="searchInput" class="search-input" type="search" placeholder="جست‌وجو در کلان‌محور، حوزه، ریزمحور یا محصول..." autocomplete="off" />
-          <button id="clearBtn" class="search-clear" type="button" aria-label="پاک کردن جست‌وجو" hidden>
+    <!-- Explorer Main Workspace -->
+    <main class="wrap explorer" id="explorerView" hidden>
+      <aside class="tree-card" id="treeDrawer" aria-label="درخت محورها و ریزمحورها">
+        <div class="drawer-mobile-head">
+          <span class="drawer-mobile-title">
+            <i data-lucide="list-tree" aria-hidden="true"></i>
+            درخت محورها و ریزمحورها
+          </span>
+          <button type="button" class="drawer-close-btn" id="closeDrawerBtn" aria-label="بستن فهرست">
             <i data-lucide="x" aria-hidden="true"></i>
           </button>
         </div>
-        <div class="tree-meta">
-          <span id="countLabel"></span>
-          <button type="button" class="tree-toggle-btn" id="expandToggleBtn">باز کردن همه</button>
+        <div class="tree-header">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true"><i data-lucide="search"></i></span>
+            <input id="searchInput" class="search-input" type="search" placeholder="جست‌وجو در کلان‌محور، حوزه، ریزمحور یا محصول..." autocomplete="off" />
+            <button id="clearBtn" class="search-clear" type="button" aria-label="پاک کردن جست‌وجو" hidden>
+              <i data-lucide="x" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="tree-meta">
+            <span id="countLabel"></span>
+            <button type="button" class="tree-toggle-btn" id="expandToggleBtn">باز کردن همه</button>
+          </div>
         </div>
-      </div>
-      <div class="tree-scroll" id="treeContainer"></div>
-    </aside>
+        <div class="tree-scroll" id="treeContainer" data-lenis-prevent></div>
+      </aside>
 
-    <article class="detail-card" id="detailCard" aria-live="polite"></article>
-  </main>
+      <article class="detail-card" id="detailCard" aria-live="polite"></article>
+    </main>
 
-  <!-- Matrix & Analytics View -->
-  <section class="wrap matrix-view" id="matrixView" hidden aria-label="ماتریس تطبیق کلان‌محورها و حوزه‌های تخصصی">
-    <div class="panel-card">
-      <div class="panel-head">
-        <h2>توزیع فرصت‌های فناورانه بر اساس کلان‌محورهای دانشمند</h2>
-        <p>برای ورود مستقیم به درخت فرصت‌های هر کلان‌محور، روی نوار آن کلیک کنید.</p>
+    <!-- Matrix & Analytics View -->
+    <section class="wrap matrix-view" id="matrixView" hidden aria-label="ماتریس تطبیق کلان‌محورها و حوزه‌های تخصصی">
+      <div class="panel-card matrix-reveal">
+        <div class="panel-head">
+          <h2>توزیع فرصت‌های فناورانه بر اساس کلان‌محورهای دانشمند</h2>
+          <p>برای ورود مستقیم به درخت فرصت‌های هر کلان‌محور، روی نوار آن کلیک کنید.</p>
+        </div>
+        <div class="bars-grid" id="macroBarsGrid"></div>
       </div>
-      <div class="bars-grid" id="macroBarsGrid"></div>
+
+      <div class="panel-card matrix-reveal">
+        <div class="panel-head">
+          <h2>ماتریس تطبیق کلان‌محورهای دانشمند × حوزه‌های تخصصی</h2>
+          <p>روی هر عدد کلیک کنید تا دقیقاً همان تقاطع در کاوشگر درختی فیلتر و باز شود.</p>
+        </div>
+        <div class="matrix-scroll" id="matrixTableWrap"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer: Contact Us (Bale, Telegram, Feedback Message) -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="footer-title">درخت فرصت‌های فناورانه</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-sub">ارتباط با ما و ثبت نظر و پیشنهاد</span>
+      </div>
+      <div class="footer-actions" aria-label="راه‌های ارتباطی">
+        <a class="social-icon-btn" id="baleLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="ارتباط در پیام‌رسان بله" title="پیام‌رسان بله">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a9 9 0 0 0-7.75 13.56L3 21l4.6-1.21A9 9 0 1 0 12 3Z"/>
+            <path d="m8.8 12.2 2.2 2.2 4.4-4.6"/>
+          </svg>
+        </a>
+        <a class="social-icon-btn" id="telegramLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="ارتباط در تلگرام" title="تلگرام">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21.5 4.5-3.2 15.2c-.24 1.07-.88 1.33-1.78.83l-4.92-3.63-2.37 2.28c-.26.26-.48.48-.99.48l.35-5.01 9.12-8.24c.4-.35-.09-.55-.62-.2L5.82 13.28l-4.86-1.52c-1.06-.33-1.08-1.06.22-1.57L20.17 2.87c.88-.32 1.65.21 1.33 1.63Z"/>
+          </svg>
+        </a>
+        <button type="button" class="social-icon-btn" id="openContactModalBtn" aria-label="نوشتن پیام یا پیشنهاد" title="ثبت نظر و پیشنهاد">
+          <i data-lucide="message-square-plus" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
+  </footer>
 
-    <div class="panel-card">
-      <div class="panel-head">
-        <h2>ماتریس تطبیق کلان‌محورهای دانشمند × حوزه‌های تخصصی</h2>
-        <p>روی هر عدد کلیک کنید تا دقیقاً همان تقاطع در کاوشگر درختی فیلتر و باز شود.</p>
+  <!-- Feedback / Contact Modal (Connected to Google Sheets) -->
+  <div class="modal-backdrop" id="feedbackModalBackdrop" hidden aria-hidden="true">
+    <div class="modal-card" id="feedbackModalCard" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle" data-lenis-prevent>
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <i data-lucide="message-square-plus" aria-hidden="true"></i>
+          <h2 id="feedbackModalTitle">ثبت نظر و پیشنهاد</h2>
+        </div>
+        <button type="button" class="drawer-close-btn" id="closeFeedbackModalBtn" aria-label="بستن پنجره">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
       </div>
-      <div class="matrix-scroll" id="matrixTableWrap"></div>
+
+      <div class="modal-context" id="feedbackContextBanner" hidden>
+        <i data-lucide="bookmark" aria-hidden="true"></i>
+        <span>پیشنهاد درباره: <strong id="feedbackContextTitle"></strong></span>
+      </div>
+
+      <form class="feedback-form" id="feedbackForm">
+        <div class="form-row">
+          <label class="form-field">
+            <span>نام (اختیاری)</span>
+            <input type="text" id="fbName" name="name" placeholder="نام و نام خانوادگی" autocomplete="name" />
+          </label>
+          <label class="form-field">
+            <span>ایمیل یا شماره تماس (اختیاری)</span>
+            <input type="text" id="fbContact" name="contact" placeholder="برای دریافت پاسخ" autocomplete="email" />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>موضوع پیام</span>
+          <select id="fbType" name="type">
+            <option value="پیشنهاد درباره ریزمحور">پیشنهاد اصلاح یا تکمیل ریزمحور</option>
+            <option value="پیشنهاد موضوع جدید">پیشنهاد فرصت فناورانه جدید</option>
+            <option value="نظر و پیام عمومی">نظر، انتقاد یا پیام عمومی</option>
+          </select>
+        </label>
+
+        <label class="form-field">
+          <span>متن نظر یا پیشنهاد</span>
+          <textarea id="fbMessage" name="message" rows="4" required placeholder="دیدگاه، پیشنهاد اصلاحی یا پرسش خود را بنویسید..."></textarea>
+        </label>
+
+        <div class="modal-footer">
+          <span class="modal-hint">پیام شما به‌صورت مستقیم ثبت و بررسی خواهد شد.</span>
+          <button type="submit" class="cta-primary modal-submit-btn" id="fbSubmitBtn">
+            <i data-lucide="send" aria-hidden="true"></i>
+            <span>ارسال پیام</span>
+          </button>
+        </div>
+      </form>
     </div>
-  </section>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

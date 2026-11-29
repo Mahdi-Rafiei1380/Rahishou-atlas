@@ -1,5 +1,5 @@
 /**
- * UI Rendering, Toast, Transitions, Clipboard & Mobile Slide-over Drawer
+ * UI Rendering, Lenis + GSAP Motion, Toast, Clipboard, Drawer & Feedback Modal
  */
 
 export const $ = (id) => document.getElementById(id);
@@ -14,27 +14,142 @@ export const esc = (s) =>
 
 export const toFa = (n) => Number(n).toLocaleString("fa-IR");
 
+export function prefersReducedMotion() {
+  return Boolean(
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 export function refreshIcons() {
   if (window.lucide && typeof window.lucide.createIcons === "function") {
     window.lucide.createIcons();
   }
 }
 
-/**
- * Run a UI update with View Transitions API when supported and motion is allowed.
- */
-export function runWithTransition(updateFn) {
-  const prefersReduced =
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!prefersReduced && typeof document.startViewTransition === "function") {
-    document.startViewTransition(() => {
-      updateFn();
+/* Smooth Scroll (Lenis) + GSAP ScrollTrigger Bridge */
+let lenisInstance = null;
+
+export function initSmoothMotion() {
+  if (prefersReducedMotion()) return;
+
+  if (window.gsap && window.ScrollTrigger) {
+    window.gsap.registerPlugin(window.ScrollTrigger);
+  }
+
+  if (window.Lenis && !lenisInstance) {
+    lenisInstance = new window.Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.4
     });
+
+    if (window.gsap && window.ScrollTrigger) {
+      lenisInstance.on("scroll", window.ScrollTrigger.update);
+      window.gsap.ticker.add((time) => {
+        lenisInstance.raf(time * 1000);
+      });
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      const raf = (time) => {
+        lenisInstance.raf(time);
+        requestAnimationFrame(raf);
+      };
+      requestAnimationFrame(raf);
+    }
+  }
+}
+
+export function smoothScrollTop() {
+  if (lenisInstance && !prefersReducedMotion()) {
+    lenisInstance.scrollTo(0, { duration: 0.9 });
+  } else {
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
+}
+
+export function runWithTransition(updateFn) {
+  if (!prefersReducedMotion() && typeof document.startViewTransition === "function") {
+    document.startViewTransition(() => updateFn());
   } else {
     updateFn();
   }
 }
 
+export function animateHomeEntrance() {
+  if (prefersReducedMotion() || !window.gsap) return;
+  const { gsap } = window;
+  gsap.fromTo(
+    ".home-hero",
+    { opacity: 0, y: 12 },
+    { opacity: 1, y: 0, duration: 0.55, ease: "power2.out", clearProps: "transform,opacity" }
+  );
+  gsap.fromTo(
+    ".home-macro-card",
+    { opacity: 0, y: 14 },
+    {
+      opacity: 1,
+      y: 0,
+      duration: 0.48,
+      stagger: 0.045,
+      ease: "power2.out",
+      clearProps: "transform,opacity"
+    }
+  );
+}
+
+export function animateDetailEntrance() {
+  if (prefersReducedMotion() || !window.gsap) return;
+  const card = $("detailCard");
+  if (!card) return;
+  window.gsap.fromTo(
+    card,
+    { opacity: 0.35, y: 6 },
+    { opacity: 1, y: 0, duration: 0.38, ease: "power2.out", clearProps: "transform,opacity" }
+  );
+}
+
+export function animateMatrixEntrance() {
+  if (prefersReducedMotion() || !window.gsap) return;
+  const { gsap, ScrollTrigger } = window;
+  const panels = document.querySelectorAll(".matrix-reveal");
+  if (ScrollTrigger) {
+    panels.forEach((panel) => {
+      gsap.fromTo(
+        panel,
+        { opacity: 0, y: 16 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.52,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: panel, start: "top 92%", once: true }
+        }
+      );
+    });
+    ScrollTrigger.refresh();
+  } else {
+    gsap.fromTo(
+      panels,
+      { opacity: 0, y: 12 },
+      { opacity: 1, y: 0, duration: 0.45, stagger: 0.1, ease: "power2.out", clearProps: "transform,opacity" }
+    );
+  }
+}
+
+export function animateTreeBranches(container) {
+  if (prefersReducedMotion() || !window.gsap || !container) return;
+  const openBranches = container.querySelectorAll(".t-subgroups, .t-leaves");
+  if (!openBranches.length) return;
+  window.gsap.fromTo(
+    openBranches,
+    { opacity: 0, y: -4 },
+    { opacity: 1, y: 0, duration: 0.32, ease: "power2.out", clearProps: "transform,opacity" }
+  );
+}
+
+/* Toast Notification */
 let toastTimer = null;
 export function showToast(msg) {
   const el = $("toast");
@@ -42,7 +157,7 @@ export function showToast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
 }
 
 export function copyText(text, successMsg) {
@@ -85,6 +200,7 @@ export function openDrawer() {
     backdrop.classList.add("open");
   });
   document.body.classList.add("drawer-open");
+  if (lenisInstance) lenisInstance.stop();
   if (trigger) trigger.setAttribute("aria-expanded", "true");
 }
 
@@ -96,12 +212,15 @@ export function closeDrawer() {
   drawer.classList.remove("drawer-open");
   backdrop.classList.remove("open");
   document.body.classList.remove("drawer-open");
+  if (lenisInstance && !document.body.classList.contains("modal-open")) {
+    lenisInstance.start();
+  }
   if (trigger) trigger.setAttribute("aria-expanded", "false");
   setTimeout(() => {
     if (!drawer.classList.contains("drawer-open")) {
       backdrop.hidden = true;
     }
-  }, 240);
+  }, 360);
 }
 
 export function bindDrawerEvents() {
@@ -114,12 +233,62 @@ export function bindDrawerEvents() {
   if (backdrop) backdrop.addEventListener("click", closeDrawer);
 
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeDrawer();
+    if (e.key === "Escape") {
+      closeDrawer();
+      closeFeedbackModal();
+    }
   });
 
   window.addEventListener("resize", () => {
     if (window.innerWidth > 900) closeDrawer();
   });
+}
+
+/* Feedback Modal Controller */
+let activeFeedbackItem = null;
+
+export function openFeedbackModal(item = null) {
+  activeFeedbackItem = item;
+  const backdrop = $("feedbackModalBackdrop");
+  const banner = $("feedbackContextBanner");
+  const ctxTitle = $("feedbackContextTitle");
+  const typeSelect = $("fbType");
+  if (!backdrop) return;
+
+  if (item) {
+    banner.hidden = false;
+    ctxTitle.textContent = item.subaxis;
+    typeSelect.value = "پیشنهاد درباره ریزمحور";
+  } else {
+    banner.hidden = true;
+    ctxTitle.textContent = "";
+    typeSelect.value = "نظر و پیام عمومی";
+  }
+
+  backdrop.hidden = false;
+  requestAnimationFrame(() => backdrop.classList.add("open"));
+  document.body.classList.add("modal-open");
+  if (lenisInstance) lenisInstance.stop();
+  refreshIcons();
+}
+
+export function closeFeedbackModal() {
+  const backdrop = $("feedbackModalBackdrop");
+  if (!backdrop || backdrop.hidden) return;
+  backdrop.classList.remove("open");
+  document.body.classList.remove("modal-open");
+  if (lenisInstance && !document.body.classList.contains("drawer-open")) {
+    lenisInstance.start();
+  }
+  setTimeout(() => {
+    if (!backdrop.classList.contains("open")) {
+      backdrop.hidden = true;
+    }
+  }, 360);
+}
+
+export function getActiveFeedbackItem() {
+  return activeFeedbackItem;
 }
 
 /* View Renderers */
@@ -149,6 +318,7 @@ export function renderHomeView(ctx) {
   });
 }
 
+/* Unified Category Strip: 4x2 Macros & 3x3 Domains using identical card UI */
 export function renderCategoryStrip(ctx) {
   const { state, items, macros, domains, MACRO_THEMES, DOMAIN_THEMES, onToggleMacro, onToggleDomain } = ctx;
   const strip = $("categoryStrip");
@@ -165,11 +335,11 @@ export function renderCategoryStrip(ctx) {
         const list = items.filter((x) => x.macro === m);
         const domCount = new Set(list.map((x) => x.domain)).size;
         const active = state.selectedMacro === m;
-        return `<button type="button" class="macro-card ${active ? "active" : ""}" data-macro="${esc(m)}" title="${esc(m)}" style="--cat-color:${t.color};--cat-rgb:${t.rgb};--cat-soft:${t.soft};--cat-border:${t.border};--cat-ink:${t.ink}">
+        return `<button type="button" class="cat-card ${active ? "active" : ""}" data-macro="${esc(m)}" title="${esc(m)}" style="--cat-color:${t.color};--cat-rgb:${t.rgb};--cat-soft:${t.soft};--cat-border:${t.border};--cat-ink:${t.ink}">
           <span class="cat-icon" aria-hidden="true"><i data-lucide="${t.icon}"></i></span>
-          <span class="macro-body">
-            <span class="macro-name">${esc(m)}</span>
-            <span class="macro-meta">
+          <span class="cat-body">
+            <span class="cat-name">${esc(m)}</span>
+            <span class="cat-meta">
               <span>${toFa(list.length)} ریزمحور</span>
               <span class="meta-dot" aria-hidden="true"></span>
               <span>${toFa(domCount)} حوزه</span>
@@ -185,16 +355,23 @@ export function renderCategoryStrip(ctx) {
   } else {
     $("stripTitleText").textContent = "حوزه‌های تخصصی";
     $("stripBadgeText").textContent = `${toFa(domains.length)} حوزه`;
-    strip.className = "domain-strip";
+    strip.className = "domain-grid";
     strip.innerHTML = domains
       .map((d) => {
         const t = DOMAIN_THEMES[d];
-        const count = items.filter((x) => x.domain === d).length;
+        const list = items.filter((x) => x.domain === d);
+        const axisCount = new Set(list.map((x) => x.axis)).size;
         const active = state.selectedDomain === d;
-        return `<button type="button" class="domain-pill ${active ? "active" : ""}" data-domain="${esc(d)}" style="--cat-color:${t.color};--cat-rgb:${t.rgb};--cat-soft:${t.soft};--cat-border:${t.border};--cat-ink:${t.ink}">
+        return `<button type="button" class="cat-card ${active ? "active" : ""}" data-domain="${esc(d)}" title="${esc(d)}" style="--cat-color:${t.color};--cat-rgb:${t.rgb};--cat-soft:${t.soft};--cat-border:${t.border};--cat-ink:${t.ink}">
           <span class="cat-icon" aria-hidden="true"><i data-lucide="${t.icon}"></i></span>
-          <span class="domain-name">${esc(d)}</span>
-          <span class="domain-count">${toFa(count)}</span>
+          <span class="cat-body">
+            <span class="cat-name">${esc(d)}</span>
+            <span class="cat-meta">
+              <span>${toFa(list.length)} ریزمحور</span>
+              <span class="meta-dot" aria-hidden="true"></span>
+              <span>${toFa(axisCount)} محور</span>
+            </span>
+          </span>
         </button>`;
       })
       .join("");
@@ -223,7 +400,7 @@ export function renderSubfilterBar(ctx) {
           const t = DOMAIN_THEMES[d];
           const cnt = base.filter((x) => x.domain === d).length;
           const active = state.selectedDomain === d;
-          return `<button type="button" class="sf-chip ${active ? "active" : ""}" data-sf-domain="${esc(d)}" style="--sf-color:${t.color};--sf-soft:${t.soft};--sf-ink:${t.ink}">
+          return `<button type="button" class="sf-chip ${active ? "active" : ""}" data-sf-domain="${esc(d)}" style="--sf-color:${t.color};--sf-rgb:${t.rgb};--sf-ink:${t.ink}">
             <span class="sf-dot" aria-hidden="true"></span>
             <span>${esc(d)}</span>
             <span class="sf-count">(${toFa(cnt)})</span>
@@ -248,7 +425,7 @@ export function renderSubfilterBar(ctx) {
           const t = MACRO_THEMES[m];
           const cnt = base.filter((x) => x.macro === m).length;
           const active = state.selectedMacro === m;
-          return `<button type="button" class="sf-chip ${active ? "active" : ""}" data-sf-macro="${esc(m)}" style="--sf-color:${t.color};--sf-soft:${t.soft};--sf-ink:${t.ink}">
+          return `<button type="button" class="sf-chip ${active ? "active" : ""}" data-sf-macro="${esc(m)}" style="--sf-color:${t.color};--sf-rgb:${t.rgb};--sf-ink:${t.ink}">
             <span class="sf-dot" aria-hidden="true"></span>
             <span>${esc(m)}</span>
             <span class="sf-count">(${toFa(cnt)})</span>
@@ -263,7 +440,7 @@ export function renderSubfilterBar(ctx) {
 }
 
 export function renderTreeList(ctx) {
-  const { state, items, visible, macros, domains, MACRO_THEMES, DOMAIN_THEMES, onTogglePrimary, onToggleSecondary, onSelectItem } = ctx;
+  const { state, items, visible, macros, domains, MACRO_THEMES, DOMAIN_THEMES, onTogglePrimary, onToggleSecondary, onSelectItem, animateBranches } = ctx;
   const countText = `${toFa(visible.length)} از ${toFa(items.length)} ریزمحور`;
   $("countLabel").textContent = countText;
   const mobileBadge = $("mobileCountBadge");
@@ -362,6 +539,8 @@ export function renderTreeList(ctx) {
       if (window.innerWidth <= 900) closeDrawer();
     });
   });
+
+  if (animateBranches) animateTreeBranches(container);
 }
 
 export function renderDetailCard(ctx) {
@@ -390,19 +569,18 @@ export function renderDetailCard(ctx) {
           <span class="macro-pill-dot" aria-hidden="true"></span>
           <span>کلان‌محور دانشمند: ${esc(current.macro)}</span>
         </button>
-        <div class="head-actions">
-          <span class="code-pill">${esc(current.id)}</span>
-          <button type="button" class="action-btn" id="copyLinkBtn" title="کپی لینک مستقیم این ریزمحور">
+        <div class="head-actions" aria-label="عملیات ریزمحور">
+          <button type="button" class="icon-action-btn" id="suggestItemBtn" aria-label="ثبت پیشنهاد برای این ریزمحور" title="ثبت نظر یا پیشنهاد برای این ریزمحور">
+            <i data-lucide="message-square-plus" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="icon-action-btn" id="copyLinkBtn" aria-label="کپی لینک مستقیم" title="کپی لینک مستقیم">
             <i data-lucide="link" aria-hidden="true"></i>
-            کپی لینک مستقیم
           </button>
-          <button type="button" class="action-btn" id="copyRefBtn" title="کپی کد و مشخصات کامل این محور">
+          <button type="button" class="icon-action-btn" id="copyRefBtn" aria-label="کپی مشخصات محور" title="کپی مشخصات محور">
             <i data-lucide="copy" aria-hidden="true"></i>
-            کپی مشخصات محور
           </button>
-          <button type="button" class="action-btn" id="printBtn" title="چاپ یا ذخیره PDF کارت جزئیات">
+          <button type="button" class="icon-action-btn" id="printBtn" aria-label="چاپ یا ذخیره PDF" title="چاپ / ذخیره PDF">
             <i data-lucide="printer" aria-hidden="true"></i>
-            چاپ
           </button>
         </div>
       </div>
@@ -486,12 +664,12 @@ export function renderDetailCard(ctx) {
   `;
 
   $("jumpMacroBtn").addEventListener("click", () => onJumpMacro(current));
+  $("suggestItemBtn").addEventListener("click", () => openFeedbackModal(current));
   $("copyLinkBtn").addEventListener("click", () => {
     copyText(buildDirectLink(current.id), "لینک مستقیم این ریزمحور در حافظه کپی شد.");
   });
   $("copyRefBtn").addEventListener("click", () => {
     const refText = [
-      `کد ریزمحور: ${current.id}`,
       `کلان‌محور دانشمند: ${current.macro}`,
       `حوزه تخصصی: ${current.domain}`,
       `محور اصلی: ${current.axis}`,
@@ -517,7 +695,7 @@ export function renderMatrixView(ctx) {
       const cnt = items.filter((x) => x.macro === m).length;
       const pct = Math.round((cnt / total) * 100);
       const widthPct = Math.round((cnt / maxCount) * 100);
-      return `<button type="button" class="bar-row" data-jump-macro="${esc(m)}" style="--cat-color:${t.color};--cat-soft:${t.soft};--cat-border:${t.border};--cat-ink:${t.ink}">
+      return `<button type="button" class="bar-row" data-jump-macro="${esc(m)}" style="--cat-color:${t.color};--cat-rgb:${t.rgb};--cat-soft:${t.soft};--cat-border:${t.border};--cat-ink:${t.ink}">
         <div class="bar-top">
           <span class="bar-name">
             <span class="t-dot" style="background:${t.color}" aria-hidden="true"></span>
@@ -556,7 +734,7 @@ export function renderMatrixView(ctx) {
                 const cnt = rowList.filter((x) => x.domain === d).length;
                 if (!cnt) return '<td><span class="matrix-zero">—</span></td>';
                 return `<td>
-                  <button type="button" class="matrix-cell-btn" data-cell-macro="${esc(m)}" data-cell-domain="${esc(d)}" style="--cat-color:${t.color};--cat-soft:${t.soft};--cat-border:${t.border};--cat-ink:${t.ink}">
+                  <button type="button" class="matrix-cell-btn" data-cell-macro="${esc(m)}" data-cell-domain="${esc(d)}" style="--cat-color:${t.color};--cat-rgb:${t.rgb};--cat-soft:${t.soft};--cat-border:${t.border};--cat-ink:${t.ink}">
                     ${toFa(cnt)}
                   </button>
                 </td>`;
