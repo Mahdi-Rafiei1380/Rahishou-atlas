@@ -17,7 +17,7 @@ export const AmbientBackground: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden transition-colors duration-700 no-print"
+      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden transition-colors duration-700 no-print print:hidden"
       aria-hidden="true"
       style={{
         background: isDark

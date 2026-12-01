@@ -122,7 +122,7 @@ export const DetailCard: React.FC = () => {
         </button>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-1.5 no-print">
+        <div className="flex items-center gap-1.5 no-print print:hidden">
           <button
             type="button"
             onClick={() => openFeedbackModal(activeItem)}
@@ -258,7 +258,7 @@ export const DetailCard: React.FC = () => {
           صنایع نام‌برده صرفاً بازارهای بالقوه هستند و ارزیابی فنی و سطح حمایت در کمیته تخصصی انجام می‌شود.
         </p>
 
-        <div className="flex items-center gap-2 shrink-0 no-print">
+        <div className="flex items-center gap-2 shrink-0 no-print print:hidden">
           {prevItem && (
             <button
               type="button"

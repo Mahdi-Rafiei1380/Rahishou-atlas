@@ -7,7 +7,7 @@ export const Footer: React.FC = () => {
   const { openFeedbackModal } = useAtlas();
 
   return (
-    <footer className="mt-auto border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md py-5 transition-colors no-print">
+    <footer className="mt-auto border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md py-5 transition-colors no-print print:hidden">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Brand & Subtitle */}
         <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
