@@ -74,12 +74,18 @@ body {
 /* Print Optimization */
 @media print {
   @page {
-    margin: 15mm;
+    size: A4 portrait;
+    margin: 14mm;
   }
-  
+
+  html,
   body {
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #0f172a !important;
+    min-height: auto !important;
+    height: auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .no-print {
@@ -91,8 +97,19 @@ body {
   }
 
   .detail-card-print {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     box-shadow: none !important;
-    border: none !important;
-    padding: 0 !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 18px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .detail-card-print * {
+    color: #0f172a !important;
+    backdrop-filter: none !important;
   }
 }

@@ -143,11 +143,13 @@ export const TreeExplorer: React.FC = () => {
   return (
     <div className="py-2">
       {/* Category Strip & Subfilters */}
-      <CategoryStrip />
-      <SubfilterBar />
+      <div className="no-print">
+        <CategoryStrip />
+        <SubfilterBar />
+      </div>
 
       {/* Mobile Drawer Trigger Bar (< 1024px) */}
-      <div className="lg:hidden mb-4">
+      <div className="lg:hidden mb-4 no-print">
         <button
           type="button"
           onClick={() => setIsDrawerOpen(true)}
@@ -179,14 +181,14 @@ export const TreeExplorer: React.FC = () => {
       )}
 
       {/* Main Workspace (Desktop Split View) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print:block">
         {/* Desktop Tree Sidebar (Height strictly constrained to viewport) */}
-        <aside className="hidden lg:flex lg:col-span-5 xl:col-span-4 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-4 shadow-glass-light dark:shadow-glass-dark sticky top-20 h-[calc(100vh-6.5rem)] max-h-[calc(100vh-6.5rem)] flex-col overflow-hidden">
+        <aside className="hidden lg:flex lg:col-span-5 xl:col-span-4 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-4 shadow-glass-light dark:shadow-glass-dark sticky top-20 h-[calc(100vh-6.5rem)] max-h-[calc(100vh-6.5rem)] flex-col overflow-hidden no-print">
           {treeContent}
         </aside>
 
         {/* Main Detail Workspace */}
-        <main className="lg:col-span-7 xl:col-span-8">
+        <main className="lg:col-span-7 xl:col-span-8 print:w-full">
           <DetailCard />
         </main>
       </div>

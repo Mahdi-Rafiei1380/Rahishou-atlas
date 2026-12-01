@@ -81,7 +81,15 @@ export const DetailCard: React.FC = () => {
   };
 
   const handlePrint = () => {
+    const prevTitle = document.title;
+    document.title = `${activeItem.subaxis} — درخت فرصت‌های فناورانه راهی‌شو`;
+    const restoreTitle = () => {
+      document.title = prevTitle;
+      window.removeEventListener('afterprint', restoreTitle);
+    };
+    window.addEventListener('afterprint', restoreTitle);
     window.print();
+    setTimeout(restoreTitle, 1000);
   };
 
   return (
@@ -93,7 +101,7 @@ export const DetailCard: React.FC = () => {
       className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 shadow-glass-light dark:shadow-glass-dark p-5 sm:p-7 transition-colors detail-card-print"
     >
       {/* Top Bar: Macro badge + Action icons */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 no-print">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         {/* Macro Pill button */}
         <button
           type="button"
@@ -114,7 +122,7 @@ export const DetailCard: React.FC = () => {
         </button>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 no-print">
           <button
             type="button"
             onClick={() => openFeedbackModal(activeItem)}
@@ -245,12 +253,12 @@ export const DetailCard: React.FC = () => {
       </div>
 
       {/* Prev / Next Leaf Navigation & Footer Note */}
-      <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 no-print">
-        <p className="text-[11px] text-slate-400 leading-normal max-w-sm text-center sm:text-right">
+      <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p className="text-[11px] text-slate-400 leading-normal max-w-sm text-center sm:text-right print:max-w-none print:text-slate-600">
           صنایع نام‌برده صرفاً بازارهای بالقوه هستند و ارزیابی فنی و سطح حمایت در کمیته تخصصی انجام می‌شود.
         </p>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 no-print">
           {prevItem && (
             <button
               type="button"
