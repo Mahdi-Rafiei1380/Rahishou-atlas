@@ -16,8 +16,9 @@ interface AtlasContextType {
   isDrawerOpen: boolean;
   isFeedbackModalOpen: boolean;
   feedbackItem: AtlasItem | null;
+  preselectedIdeaItemId: string;
   toastMessage: string | null;
-  
+
   // Actions
   setViewMode: (mode: ViewMode) => void;
   setGroupingLayer: (layer: GroupingLayer) => void;
@@ -30,6 +31,8 @@ interface AtlasContextType {
   setIsDrawerOpen: (open: boolean) => void;
   openFeedbackModal: (item?: AtlasItem | null) => void;
   closeFeedbackModal: () => void;
+  openIdeaSubmission: (item?: AtlasItem | null) => void;
+  setPreselectedIdeaItemId: (id: string) => void;
   showToast: (message: string) => void;
   clearFilters: () => void;
   jumpToMacro: (macro: string) => void;
@@ -43,7 +46,7 @@ const THEME_STORAGE_KEY = 'rahishou_atlas_theme';
 
 export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const items = useMemo<AtlasItem[]>(() => rawAtlasData as AtlasItem[], []);
-  
+
   // Initialize MiniSearch Index once
   useEffect(() => {
     initSearchIndex(items);
@@ -58,6 +61,7 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState<boolean>(false);
   const [feedbackItem, setFeedbackItem] = useState<AtlasItem | null>(null);
+  const [preselectedIdeaItemId, setPreselectedIdeaItemId] = useState<string>('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Theme setup with localStorage & system preference
@@ -66,7 +70,11 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === 'dark' || saved === 'light') return saved;
     } catch (_) {}
-    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+    ) {
       return 'dark';
     }
     return 'light';
@@ -115,7 +123,23 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
+      const urlView = params.get('view');
       const urlId = params.get('id');
+
+      if (urlView === 'submit') {
+        setViewModeState('submit');
+        if (urlId) {
+          const found = items.find((x) => x.id.toUpperCase() === urlId.toUpperCase());
+          if (found) setPreselectedIdeaItemId(found.id);
+        }
+        return;
+      }
+
+      if (urlView === 'matrix') {
+        setViewModeState('matrix');
+        return;
+      }
+
       if (urlId) {
         const found = items.find((x) => x.id.toUpperCase() === urlId.toUpperCase());
         if (found) {
@@ -136,26 +160,40 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch (_) {}
   }, [items]);
 
-  // Sync URL when item changes in tree view
-  const setViewMode = useCallback((mode: ViewMode) => {
-    setViewModeState(mode);
-    try {
-      const url = new URL(window.location.href);
-      if (mode === 'home' || mode === 'matrix') {
-        url.searchParams.delete('id');
+  // Sync URL when view changes
+  const setViewMode = useCallback(
+    (mode: ViewMode) => {
+      setViewModeState(mode);
+      try {
+        const url = new URL(window.location.href);
         url.hash = '';
-        window.history.pushState({ view: mode }, '', url.toString());
-      } else if (mode === 'tree' && activeItemId) {
-        url.searchParams.set('id', activeItemId);
-        window.history.pushState({ view: 'tree', id: activeItemId }, '', url.toString());
-      }
-    } catch (_) {}
-  }, [activeItemId]);
+        if (mode === 'home') {
+          url.searchParams.delete('id');
+          url.searchParams.delete('view');
+          window.history.pushState({ view: mode }, '', url.toString());
+        } else if (mode === 'matrix') {
+          url.searchParams.delete('id');
+          url.searchParams.set('view', 'matrix');
+          window.history.pushState({ view: mode }, '', url.toString());
+        } else if (mode === 'submit') {
+          url.searchParams.delete('id');
+          url.searchParams.set('view', 'submit');
+          window.history.pushState({ view: mode }, '', url.toString());
+        } else if (mode === 'tree') {
+          url.searchParams.delete('view');
+          if (activeItemId) url.searchParams.set('id', activeItemId);
+          window.history.pushState({ view: 'tree', id: activeItemId }, '', url.toString());
+        }
+      } catch (_) {}
+    },
+    [activeItemId]
+  );
 
   const selectItemById = useCallback((id: string) => {
     setActiveItemId(id);
     try {
       const url = new URL(window.location.href);
+      url.searchParams.delete('view');
       url.searchParams.set('id', id);
       window.history.pushState({ view: 'tree', id }, '', url.toString());
     } catch (_) {}
@@ -167,38 +205,47 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setSearchQuery('');
   }, []);
 
-  const jumpToMacro = useCallback((macro: string) => {
-    setSelectedMacro(macro);
-    setSelectedDomain('');
-    setGroupingLayer('macro');
-    setViewMode('tree');
-    const first = items.find((x) => x.macro === macro);
-    if (first) {
-      selectItemById(first.id);
-    }
-  }, [items, selectItemById, setViewMode]);
+  const jumpToMacro = useCallback(
+    (macro: string) => {
+      setSelectedMacro(macro);
+      setSelectedDomain('');
+      setGroupingLayer('macro');
+      setViewMode('tree');
+      const first = items.find((x) => x.macro === macro);
+      if (first) {
+        selectItemById(first.id);
+      }
+    },
+    [items, selectItemById, setViewMode]
+  );
 
-  const jumpToDomain = useCallback((domain: string) => {
-    setSelectedDomain(domain);
-    setSelectedMacro('');
-    setGroupingLayer('domain');
-    setViewMode('tree');
-    const first = items.find((x) => x.domain === domain);
-    if (first) {
-      selectItemById(first.id);
-    }
-  }, [items, selectItemById, setViewMode]);
+  const jumpToDomain = useCallback(
+    (domain: string) => {
+      setSelectedDomain(domain);
+      setSelectedMacro('');
+      setGroupingLayer('domain');
+      setViewMode('tree');
+      const first = items.find((x) => x.domain === domain);
+      if (first) {
+        selectItemById(first.id);
+      }
+    },
+    [items, selectItemById, setViewMode]
+  );
 
-  const jumpToMatrixCell = useCallback((macro: string, domain: string) => {
-    setSelectedMacro(macro);
-    setSelectedDomain(domain);
-    setGroupingLayer('macro');
-    setViewMode('tree');
-    const match = items.find((x) => x.macro === macro && x.domain === domain);
-    if (match) {
-      selectItemById(match.id);
-    }
-  }, [items, selectItemById, setViewMode]);
+  const jumpToMatrixCell = useCallback(
+    (macro: string, domain: string) => {
+      setSelectedMacro(macro);
+      setSelectedDomain(domain);
+      setGroupingLayer('macro');
+      setViewMode('tree');
+      const match = items.find((x) => x.macro === macro && x.domain === domain);
+      if (match) {
+        selectItemById(match.id);
+      }
+    },
+    [items, selectItemById, setViewMode]
+  );
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -207,15 +254,29 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }, 3500);
   }, []);
 
-  const openFeedbackModal = useCallback((item?: AtlasItem | null) => {
-    setFeedbackItem(item || activeItem);
-    setIsFeedbackModalOpen(true);
-  }, [activeItem]);
+  const openFeedbackModal = useCallback(
+    (item?: AtlasItem | null) => {
+      setFeedbackItem(item || activeItem);
+      setIsFeedbackModalOpen(true);
+    },
+    [activeItem]
+  );
 
   const closeFeedbackModal = useCallback(() => {
     setIsFeedbackModalOpen(false);
     setFeedbackItem(null);
   }, []);
+
+  const openIdeaSubmission = useCallback(
+    (item?: AtlasItem | null) => {
+      if (item?.id) {
+        setPreselectedIdeaItemId(item.id);
+      }
+      setViewMode('submit');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [setViewMode]
+  );
 
   return (
     <AtlasContext.Provider
@@ -232,6 +293,7 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isDrawerOpen,
         isFeedbackModalOpen,
         feedbackItem,
+        preselectedIdeaItemId,
         toastMessage,
         setViewMode,
         setGroupingLayer,
@@ -244,6 +306,8 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setIsDrawerOpen,
         openFeedbackModal,
         closeFeedbackModal,
+        openIdeaSubmission,
+        setPreselectedIdeaItemId,
         showToast,
         clearFilters,
         jumpToMacro,

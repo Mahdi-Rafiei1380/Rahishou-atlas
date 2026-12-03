@@ -9,6 +9,7 @@ import { QuickStats } from './components/home/QuickStats';
 import { MacroGrid } from './components/home/MacroGrid';
 import { TreeExplorer } from './components/tree/TreeExplorer';
 import { MatrixView } from './components/matrix/MatrixView';
+import { IdeaSubmitView } from './components/submit/IdeaSubmitView';
 import { FeedbackModal } from './components/modal/FeedbackModal';
 import { Toast } from './components/modal/Toast';
 
@@ -42,6 +43,12 @@ const MainContent: React.FC = () => {
         {viewMode === 'matrix' && (
           <motion.div key="matrix" {...pageTransition}>
             <MatrixView />
+          </motion.div>
+        )}
+
+        {viewMode === 'submit' && (
+          <motion.div key="submit" {...pageTransition}>
+            <IdeaSubmitView />
           </motion.div>
         )}
       </AnimatePresence>

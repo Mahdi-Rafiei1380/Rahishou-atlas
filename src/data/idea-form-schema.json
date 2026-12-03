@@ -1,0 +1,195 @@
+{
+  "title": "فرم معرفی ایده فناورانه",
+  "subtitle": "برای هر ایده یک فرم مستقل تکمیل کنید. پاسخ‌ها کوتاه، مشخص و ترجیحاً مستند باشند.",
+  "footerNote": "نکته: اگر اطلاعات دقیق ندارید، برآورد مستدل خود یا عبارت «نیازمند بررسی بیشتر» را درج کنید.",
+  "sections": [
+    {
+      "id": "applicant_info",
+      "title": "مشخصات متقاضی و تیم",
+      "description": "اطلاعات ارتباطی سرپرست یا نماینده تیم برای هماهنگی و اعلام نتیجه ارزیابی",
+      "fields": [
+        {
+          "id": "applicantName",
+          "label": "نام و نام خانوادگی متقاضی",
+          "placeholder": "مثلاً: علی رضایی",
+          "type": "text",
+          "required": true,
+          "colSpan": 1
+        },
+        {
+          "id": "teamName",
+          "label": "نام تیم یا شرکت",
+          "placeholder": "نام تیم فناور یا واحد متقاضی",
+          "type": "text",
+          "required": true,
+          "colSpan": 1
+        },
+        {
+          "id": "contactPhone",
+          "label": "شماره تماس",
+          "placeholder": "۰۹۱۲۰۰۰۰۰۰۰",
+          "type": "tel",
+          "required": true,
+          "colSpan": 1
+        },
+        {
+          "id": "contactEmail",
+          "label": "ایمیل (اختیاری)",
+          "placeholder": "example@domain.com",
+          "type": "email",
+          "required": false,
+          "colSpan": 1
+        }
+      ]
+    },
+    {
+      "id": "idea_core",
+      "title": "اطلاعات پایه ایده",
+      "description": "عنوان پیشنهادی محصول یا طرح خود را وارد کنید (ریزمحور مرتبط را در بخش بالای فرم انتخاب نمایید).",
+      "fields": [
+        {
+          "id": "ideaTitle",
+          "label": "عنوان ایده",
+          "placeholder": "عنوان شفاف و گویا برای محصول، تجهیز، ماده یا سامانه پیشنهادی",
+          "type": "text",
+          "required": true,
+          "colSpan": 2
+        }
+      ]
+    },
+    {
+      "id": "problem_and_solution",
+      "title": "۱ و ۲. مسئله، نیاز و راهکار پیشنهادی",
+      "fields": [
+        {
+          "id": "problemAndNeed",
+          "label": "۱. مسئله و نیاز",
+          "helper": "چه مشکلی را در کدام صنعت یا کاربرد شناسایی کرده‌اید؟ چرا حل آن مهم است؟",
+          "placeholder": "مسئله واقعی صنعت، گلوگاه فعلی و اهمیت اقتصادی یا فنی حل آن را شرح دهید...",
+          "type": "textarea",
+          "required": true,
+          "rows": 4,
+          "colSpan": 2
+        },
+        {
+          "id": "proposedSolution",
+          "label": "۲. راهکار پیشنهادی",
+          "helper": "چه محصول، تجهیز، ماده، نرم‌افزار یا خدمتی پیشنهاد می‌دهید؟ چگونه کار می‌کند؟",
+          "placeholder": "ماهیت فنی راهکار، سازوکار عملکرد و ویژگی‌های کلیدی محصول را توضیح دهید...",
+          "type": "textarea",
+          "required": true,
+          "rows": 4,
+          "colSpan": 2
+        }
+      ]
+    },
+    {
+      "id": "market_and_competition",
+      "title": "۳ تا ۶. نمونه‌های مشابه، مزیت رقابتی، بازار و درآمدزایی",
+      "fields": [
+        {
+          "id": "similarExamples",
+          "label": "۳. نمونه‌های مشابه (داخلی و خارجی)",
+          "helper": "نام محصول یا شرکت، ویژگی اصلی، قیمت (در صورت دسترسی) و لینک منبع را بنویسید.",
+          "placeholder": "نمونه‌های داخلی یا خارجی موجود در بازار، قیمت تقریبی و لینک منبع...",
+          "type": "textarea",
+          "required": false,
+          "rows": 3,
+          "colSpan": 2
+        },
+        {
+          "id": "competitiveAdvantage",
+          "label": "۴. مزیت رقابتی",
+          "helper": "راهکار شما چه تفاوتی با نمونه‌های موجود دارد؟ (قیمت، کیفیت، راندمان و ...)",
+          "placeholder": "تفاوت‌های کلیدی و برتری‌های فنی یا اقتصادی طرح نسبت به رقبا...",
+          "type": "textarea",
+          "required": true,
+          "rows": 3,
+          "colSpan": 2
+        },
+        {
+          "id": "marketAndCustomers",
+          "label": "۵. بازار و مشتریان",
+          "helper": "چه کسی خریدار است؟ بازار داخل یا خارج؟ شواهد نیاز و میزان تقاضا (در صورت اطلاع) چیست؟",
+          "placeholder": "صنایع و مشتریان هدف، حجم تقاضا و شواهد نیاز بازار...",
+          "type": "textarea",
+          "required": true,
+          "rows": 3,
+          "colSpan": 2
+        },
+        {
+          "id": "revenueModel",
+          "label": "۶. مسیر درآمدزایی",
+          "helper": "چگونه درآمد کسب می‌کنید؟ هزینه تولید و قیمت فروش تقریبی چقدر است؟",
+          "placeholder": "مدل فروش یا اشتراک، برآورد هزینه تمام‌شده و قیمت فروش...",
+          "type": "textarea",
+          "required": false,
+          "rows": 3,
+          "colSpan": 2
+        }
+      ]
+    },
+    {
+      "id": "execution_and_readiness",
+      "title": "۷ تا ۱۰. زیرساخت، مجوزها، توان تیم و خروجی دوره",
+      "fields": [
+        {
+          "id": "facilitiesAndInfra",
+          "label": "۷. امکانات و زیرساخت",
+          "helper": "چه تجهیزات، مواد، آزمایشگاه، داده یا دسترسی صنعتی لازم است؟ کدام را دارید؟",
+          "placeholder": "فهرست تجهیزات و زیرساخت‌های موجود در اختیار تیم و موارد مورد نیاز...",
+          "type": "textarea",
+          "required": false,
+          "rows": 3,
+          "colSpan": 2
+        },
+        {
+          "id": "licensesAndStandards",
+          "label": "۸. مجوزها و استانداردها",
+          "helper": "ساخت، آزمون یا فروش محصول به چه مجوز یا تأییدیه‌ای نیاز دارد؟",
+          "placeholder": "استانداردهای فنی، گواهینامه‌های آزمایشگاهی یا مجوزهای قانونی مورد نیاز...",
+          "type": "textarea",
+          "required": false,
+          "rows": 2,
+          "colSpan": 2
+        },
+        {
+          "id": "currentStage",
+          "label": "۹. وضعیت فعلی ایده",
+          "helper": "مرحله فعلی بلوغ ایده را انتخاب کنید:",
+          "type": "radio-cards",
+          "required": true,
+          "colSpan": 2,
+          "options": [
+            "ایده اولیه",
+            "مطالعات اولیه",
+            "طراحی",
+            "نمونه آزمایشگاهی",
+            "نمونه اولیه",
+            "محصول توسعه‌یافته"
+          ]
+        },
+        {
+          "id": "teamExpertise",
+          "label": "تخصص و تجربه مرتبط اعضا",
+          "helper": "سوابق فنی، پژوهشی یا اجرایی اعضای تیم را به‌اختصار بنویسید.",
+          "placeholder": "ترکیب تیم، تخصص‌های کلیدی و تجربه‌های مرتبط قبلی...",
+          "type": "textarea",
+          "required": true,
+          "rows": 3,
+          "colSpan": 2
+        },
+        {
+          "id": "expectedOutcome",
+          "label": "۱۰. خروجی و نیازهای توسعه",
+          "helper": "چه خروجی قابل آزمایشی ارائه می‌دهید؟",
+          "placeholder": "خروجی قابل سنجش و آزمایش در پایان دوره رشد و مهم‌ترین نیازهای حمایتی...",
+          "type": "textarea",
+          "required": true,
+          "rows": 3,
+          "colSpan": 2
+        }
+      ]
+    }
+  ]
+}

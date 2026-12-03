@@ -1,9 +1,11 @@
 import React from 'react';
-import { Search, ArrowLeft, ListTree, LayoutGrid } from 'lucide-react';
+import { Search, ArrowLeft, ListTree, LayoutGrid, Lightbulb } from 'lucide-react';
 import { useAtlas } from '../../context/AtlasContext';
+import { MACROS, DOMAINS } from '../../lib/constants';
+import { toFa } from '../../lib/utils';
 
 export const HomeHero: React.FC = () => {
-  const { searchQuery, setSearchQuery, setViewMode } = useAtlas();
+  const { items, searchQuery, setSearchQuery, setViewMode, openIdeaSubmission } = useAtlas();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,7 +27,7 @@ export const HomeHero: React.FC = () => {
 
       {/* Lead Text */}
       <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto mb-8">
-        نقشه جامع مسئله‌های واقعی صنعت و فرصت‌های توسعه محصول در قالب ۸ کلان‌محور دانشمند و ۹ حوزه تخصصی؛ برای انتخاب دقیق ایده، شناخت مشتریان بالقوه و تعریف خروجی‌های قابل سنجش در دوره رشد.
+        نقشه جامع مسئله‌های واقعی صنعت و فرصت‌های توسعه محصول در قالب {toFa(MACROS.length)} کلان‌محور دانشمند و {toFa(DOMAINS.length)} حوزه تخصصی؛ برای انتخاب دقیق ایده، شناخت مشتریان بالقوه و تعریف خروجی‌های قابل سنجش در دوره رشد.
       </p>
 
       {/* Search Bar Form */}
@@ -38,7 +40,7 @@ export const HomeHero: React.FC = () => {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="جست‌وجوی سریع در میان ۱۴۹ ریزمحور و فرصت فناورانه..."
+            placeholder={`جست‌وجوی سریع در میان ${toFa(items.length)} ریزمحور و فرصت فناورانه...`}
             className="w-full bg-transparent px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden"
           />
           <button
@@ -68,6 +70,14 @@ export const HomeHero: React.FC = () => {
         >
           <LayoutGrid size={16} />
           <span>مشاهده ماتریس تطبیق کلان‌محورها</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => openIdeaSubmission(null)}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-sm font-bold border border-amber-500/30 shadow-xs transition-all cursor-pointer"
+        >
+          <Lightbulb size={16} />
+          <span>ثبت ایده فناورانه</span>
         </button>
       </div>
     </div>

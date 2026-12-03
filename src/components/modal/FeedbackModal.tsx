@@ -27,6 +27,7 @@ export const FeedbackModal: React.FC = () => {
     setIsSubmitting(true);
 
     const payload = {
+      recordType: 'feedback',
       name: name.trim(),
       contact: contact.trim(),
       type,

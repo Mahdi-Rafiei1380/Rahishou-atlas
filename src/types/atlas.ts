@@ -10,7 +10,7 @@ export interface AtlasItem {
   macro: string;
 }
 
-export type ViewMode = 'home' | 'tree' | 'matrix';
+export type ViewMode = 'home' | 'tree' | 'matrix' | 'submit';
 export type GroupingLayer = 'macro' | 'domain';
 export type ThemeMode = 'light' | 'dark';
 
@@ -42,4 +42,32 @@ export interface FeedbackFormData {
 
 export interface SearchMatchItem extends AtlasItem {
   matchScore?: number;
+}
+
+export type IdeaFieldType = 'text' | 'tel' | 'email' | 'textarea' | 'radio-cards';
+
+export interface IdeaFormField {
+  id: string;
+  label: string;
+  placeholder?: string;
+  helper?: string;
+  type: IdeaFieldType;
+  required?: boolean;
+  rows?: number;
+  colSpan?: 1 | 2;
+  options?: string[];
+}
+
+export interface IdeaFormSection {
+  id: string;
+  title: string;
+  description?: string;
+  fields: IdeaFormField[];
+}
+
+export interface IdeaFormSchema {
+  title: string;
+  subtitle: string;
+  footerNote: string;
+  sections: IdeaFormSection[];
 }

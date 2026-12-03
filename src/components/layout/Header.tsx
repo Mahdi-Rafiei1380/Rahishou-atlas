@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { GitFork, Home, ListTree, LayoutGrid, Moon, Sun } from 'lucide-react';
+import { GitFork, Home, ListTree, LayoutGrid, Lightbulb, Moon, Sun } from 'lucide-react';
 import { useAtlas } from '../../context/AtlasContext';
 import { ViewMode } from '../../types/atlas';
 
@@ -18,6 +18,7 @@ export const Header: React.FC = () => {
     { id: 'home', label: 'خانه', icon: <Home size={14} /> },
     { id: 'tree', label: 'کاوشگر درختی', icon: <ListTree size={14} /> },
     { id: 'matrix', label: 'ماتریس تطبیق', icon: <LayoutGrid size={14} /> },
+    { id: 'submit', label: 'ثبت ایده', icon: <Lightbulb size={14} /> },
   ];
 
   return (
@@ -43,7 +44,7 @@ export const Header: React.FC = () => {
           {/* Main View Segmented Control */}
           <nav
             aria-label="نمای صفحه"
-            className="inline-flex items-center bg-slate-200/60 dark:bg-slate-800/60 p-1 rounded-xl border border-slate-300/40 dark:border-slate-700/50"
+            className="inline-flex items-center flex-wrap bg-slate-200/60 dark:bg-slate-800/60 p-1 rounded-xl border border-slate-300/40 dark:border-slate-700/50"
           >
             {navItems.map((item) => {
               const isActive = viewMode === item.id;

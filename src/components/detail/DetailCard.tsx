@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import {
   MessageSquarePlus,
+  Lightbulb,
   Link as LinkIcon,
   Copy,
   Printer,
@@ -20,6 +21,7 @@ export const DetailCard: React.FC = () => {
     filteredItems,
     selectItemById,
     openFeedbackModal,
+    openIdeaSubmission,
     showToast,
     jumpToMacro,
     theme,
@@ -125,8 +127,17 @@ export const DetailCard: React.FC = () => {
         <div className="flex items-center gap-1.5 no-print print:hidden">
           <button
             type="button"
+            onClick={() => openIdeaSubmission(activeItem)}
+            title="ثبت ایده برای این ریزمحور"
+            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+          >
+            <Lightbulb size={14} />
+            <span className="hidden sm:inline">ثبت ایده</span>
+          </button>
+          <button
+            type="button"
             onClick={() => openFeedbackModal(activeItem)}
-            title="ثبت نظر یا پیشنهاد برای این ریزمحور"
+            title="ثبت نظر یا پیشنهاد اصلاحی برای این ریزمحور"
             className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700/80 hover:bg-emerald-500/10 dark:hover:bg-emerald-400/20 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200 dark:border-slate-600/60 flex items-center justify-center transition-colors cursor-pointer"
           >
             <MessageSquarePlus size={15} />
