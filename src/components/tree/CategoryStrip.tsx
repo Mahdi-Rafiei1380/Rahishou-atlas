@@ -27,7 +27,7 @@ export const CategoryStrip: React.FC = () => {
   const activeSelected = isMacro ? selectedMacro : selectedDomain;
 
   const layerItems: { id: GroupingLayer; label: string; icon: React.ReactNode }[] = [
-    { id: 'macro', label: 'کلان‌محور دانشمند', icon: <Layers size={13} /> },
+    { id: 'macro', label: 'کلان‌محور', icon: <Layers size={13} /> },
     { id: 'domain', label: 'حوزه تخصصی', icon: <Compass size={13} /> },
   ];
 
@@ -49,7 +49,7 @@ export const CategoryStrip: React.FC = () => {
         {/* Title & Count */}
         <div className="flex items-center gap-2">
           <span className="font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100">
-            {isMacro ? 'کلان‌محورهای دانشمند' : 'حوزه‌های تخصصی'}
+            {isMacro ? 'کلان‌محورها' : 'حوزه‌های تخصصی'}
           </span>
           <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-200/70 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300">
             {toFa(list.length)} {isMacro ? 'کلان‌محور' : 'حوزه'}

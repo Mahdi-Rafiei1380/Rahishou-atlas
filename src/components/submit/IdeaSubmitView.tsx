@@ -279,13 +279,17 @@ export const IdeaSubmitView: React.FC = () => {
       pageUrl: window.location.href,
     };
 
+    const webhookUrl =
+      CONTACT_CONFIG.googleSheetIdeasWebhookUrl || CONTACT_CONFIG.googleSheetWebhookUrl;
+
     try {
-      if (CONTACT_CONFIG.googleSheetWebhookUrl) {
-        await fetch(CONTACT_CONFIG.googleSheetWebhookUrl, {
+      if (webhookUrl) {
+        await fetch(webhookUrl, {
           method: 'POST',
           mode: 'no-cors',
+          redirect: 'follow',
           headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': 'text/plain;charset=utf-8',
           },
           body: JSON.stringify(payload),
         });
@@ -520,7 +524,7 @@ export const IdeaSubmitView: React.FC = () => {
             {/* Macro Selector */}
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
-                ۱. کلان‌محور دانشمند
+                ۱. کلان‌محور
               </label>
               <select
                 value={selectedMacro}

@@ -44,8 +44,9 @@ export const FeedbackModal: React.FC = () => {
         await fetch(CONTACT_CONFIG.googleSheetWebhookUrl, {
           method: 'POST',
           mode: 'no-cors',
+          redirect: 'follow',
           headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': 'text/plain;charset=utf-8',
           },
           body: JSON.stringify(payload),
         });

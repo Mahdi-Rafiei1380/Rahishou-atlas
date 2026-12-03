@@ -14,7 +14,7 @@ export const MacroGrid: React.FC = () => {
     <div className="my-10">
       <div className="text-center sm:text-right mb-6">
         <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-          دسترسی مستقیم به کلان‌محورهای دانشمند
+          دسترسی مستقیم به کلان‌محورها
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
           روی هر کلان‌محور کلیک کنید تا مستقیماً وارد شاخه مربوطه در کاوشگر درختی شوید.

@@ -5,10 +5,8 @@ import { AmbientBackground } from './components/layout/AmbientBackground';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { HomeHero } from './components/home/HomeHero';
-import { QuickStats } from './components/home/QuickStats';
 import { MacroGrid } from './components/home/MacroGrid';
 import { TreeExplorer } from './components/tree/TreeExplorer';
-import { MatrixView } from './components/matrix/MatrixView';
 import { IdeaSubmitView } from './components/submit/IdeaSubmitView';
 import { FeedbackModal } from './components/modal/FeedbackModal';
 import { Toast } from './components/modal/Toast';
@@ -29,7 +27,6 @@ const MainContent: React.FC = () => {
         {viewMode === 'home' && (
           <motion.div key="home" {...pageTransition} className="space-y-6">
             <HomeHero />
-            <QuickStats />
             <MacroGrid />
           </motion.div>
         )}
@@ -37,12 +34,6 @@ const MainContent: React.FC = () => {
         {viewMode === 'tree' && (
           <motion.div key="tree" {...pageTransition}>
             <TreeExplorer />
-          </motion.div>
-        )}
-
-        {viewMode === 'matrix' && (
-          <motion.div key="matrix" {...pageTransition}>
-            <MatrixView />
           </motion.div>
         )}
 

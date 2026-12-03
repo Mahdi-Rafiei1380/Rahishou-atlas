@@ -20,7 +20,7 @@ export const MatrixView: React.FC = () => {
       <section className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-5 sm:p-7 shadow-glass-light dark:shadow-glass-dark">
         <div className="mb-6">
           <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-            توزیع فرصت‌های فناورانه بر اساس کلان‌محورهای دانشمند
+            توزیع فرصت‌های فناورانه بر اساس کلان‌محورها
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             برای ورود مستقیم به درخت فرصت‌های هر کلان‌محور، روی نوار آن کلیک کنید.
@@ -77,7 +77,7 @@ export const MatrixView: React.FC = () => {
       <section className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-5 sm:p-7 shadow-glass-light dark:shadow-glass-dark">
         <div className="mb-6">
           <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-            ماتریس تطبیق کلان‌محورهای دانشمند × حوزه‌های تخصصی
+            ماتریس تطبیق کلان‌محورها × حوزه‌های تخصصی
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             روی هر عدد کلیک کنید تا دقیقاً همان تقاطع در کاوشگر درختی فیلتر و باز شود.

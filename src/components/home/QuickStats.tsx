@@ -11,7 +11,7 @@ export const QuickStats: React.FC = () => {
   }, [items]);
 
   const stats = [
-    { label: 'کلان‌محور دانشمند', value: toFa(MACROS.length) },
+    { label: 'کلان‌محور', value: toFa(MACROS.length) },
     { label: 'حوزه تخصصی', value: toFa(DOMAINS.length) },
     { label: 'محور اصلی', value: toFa(totalAxes) },
     { label: 'ریزمحور فناورانه', value: toFa(items.length) },

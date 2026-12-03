@@ -136,7 +136,7 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
 
       if (urlView === 'matrix') {
-        setViewModeState('matrix');
+        setViewModeState('home');
         return;
       }
 

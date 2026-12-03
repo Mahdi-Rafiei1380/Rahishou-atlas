@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { GitFork, Home, ListTree, LayoutGrid, Lightbulb, Moon, Sun } from 'lucide-react';
+import { GitFork, Home, ListTree, Lightbulb, Moon, Sun } from 'lucide-react';
 import { useAtlas } from '../../context/AtlasContext';
 import { ViewMode } from '../../types/atlas';
 
@@ -17,7 +17,6 @@ export const Header: React.FC = () => {
   const navItems: { id: ViewMode; label: string; icon: React.ReactNode }[] = [
     { id: 'home', label: 'خانه', icon: <Home size={14} /> },
     { id: 'tree', label: 'کاوشگر درختی', icon: <ListTree size={14} /> },
-    { id: 'matrix', label: 'ماتریس تطبیق', icon: <LayoutGrid size={14} /> },
     { id: 'submit', label: 'ثبت ایده', icon: <Lightbulb size={14} /> },
   ];
 

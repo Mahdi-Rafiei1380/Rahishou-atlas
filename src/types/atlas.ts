@@ -71,3 +71,11 @@ export interface IdeaFormSchema {
   footerNote: string;
   sections: IdeaFormSection[];
 }
+
+export interface AtlasLiveStats {
+  ideasCount: number;
+  feedbackCount: number;
+  byMacro: Record<string, number>;
+  byDomain: Record<string, number>;
+  updatedAt: string;
+}

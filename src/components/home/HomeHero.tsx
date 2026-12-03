@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, ArrowLeft, ListTree, LayoutGrid, Lightbulb } from 'lucide-react';
+import { Search, ArrowLeft, ListTree, Lightbulb } from 'lucide-react';
 import { useAtlas } from '../../context/AtlasContext';
 import { MACROS, DOMAINS } from '../../lib/constants';
 import { toFa } from '../../lib/utils';
@@ -14,12 +14,6 @@ export const HomeHero: React.FC = () => {
 
   return (
     <div className="text-center max-w-3xl mx-auto py-8 sm:py-12">
-      {/* Kicker */}
-      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 dark:bg-emerald-400/15 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold mb-4">
-        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-        <span>اطلس تعاملی راهی‌شو — ساختار کلان‌محورهای دانشمند</span>
-      </div>
-
       {/* Main Heading */}
       <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug mb-4">
         کاوشگر هوشمند فرصت‌های فناورانه و صنعتی
@@ -27,7 +21,7 @@ export const HomeHero: React.FC = () => {
 
       {/* Lead Text */}
       <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto mb-8">
-        نقشه جامع مسئله‌های واقعی صنعت و فرصت‌های توسعه محصول در قالب {toFa(MACROS.length)} کلان‌محور دانشمند و {toFa(DOMAINS.length)} حوزه تخصصی؛ برای انتخاب دقیق ایده، شناخت مشتریان بالقوه و تعریف خروجی‌های قابل سنجش در دوره رشد.
+        نقشه جامع مسئله‌های واقعی صنعت و فرصت‌های توسعه محصول در قالب {toFa(MACROS.length)} کلان‌محور و {toFa(DOMAINS.length)} حوزه تخصصی؛ برای انتخاب دقیق ایده، شناخت مشتریان بالقوه و تعریف خروجی‌های قابل سنجش در دوره رشد.
       </p>
 
       {/* Search Bar Form */}
@@ -62,14 +56,6 @@ export const HomeHero: React.FC = () => {
         >
           <ListTree size={16} />
           <span>ورود به کاوشگر درختی</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setViewMode('matrix')}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm font-bold border border-slate-200/90 dark:border-slate-700/80 shadow-xs transition-all cursor-pointer"
-        >
-          <LayoutGrid size={16} />
-          <span>مشاهده ماتریس تطبیق کلان‌محورها</span>
         </button>
         <button
           type="button"

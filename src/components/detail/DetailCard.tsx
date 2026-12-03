@@ -70,7 +70,7 @@ export const DetailCard: React.FC = () => {
   const handleCopySpec = async () => {
     const spec = `شناسه: ${activeItem.id}
 عنوان ریزمحور: ${activeItem.subaxis}
-کلان‌محور دانشمند: ${activeItem.macro}
+کلان‌محور: ${activeItem.macro}
 حوزه تخصصی: ${activeItem.domain}
 محور اصلی: ${activeItem.axis}
 شرح مسئله: ${activeItem.description}
@@ -114,13 +114,13 @@ export const DetailCard: React.FC = () => {
             borderColor: macroBorder,
             color: macroColor,
           }}
-          title="فیلتر بر اساس این کلان‌محور دانشمند"
+          title="فیلتر بر اساس این کلان‌محور"
         >
           <span
             className="w-2 h-2 rounded-full"
             style={{ backgroundColor: macroColor }}
           />
-          <span>کلان‌محور دانشمند: {activeItem.macro}</span>
+          <span>کلان‌محور: {activeItem.macro}</span>
         </button>
 
         {/* Action Buttons */}
@@ -250,7 +250,7 @@ export const DetailCard: React.FC = () => {
       {/* Section 4: Alignment Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-100/60 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800 text-xs mb-6">
         <div>
-          <span className="text-[11px] text-slate-400 block mb-0.5">کلان‌محور دانشمند:</span>
+          <span className="text-[11px] text-slate-400 block mb-0.5">کلان‌محور:</span>
           <span className="font-bold text-slate-800 dark:text-slate-200">{activeItem.macro}</span>
         </div>
         <div>

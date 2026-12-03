@@ -1,8 +1,11 @@
 import { CategoryTheme } from '../types/atlas';
 
 export const CONTACT_CONFIG = {
+  // آدرس وب‌اپ Google Apps Script برای نظرات و پیشنهادها (و پیش‌فرض برای ثبت ایده)
   googleSheetWebhookUrl:
     'https://script.google.com/macros/s/AKfycbxtTEo2FjeVpVyb-9RvpuUsx8EMEkjrSqdsh3TN9kAmNEBgBErD9lNeMBKmtM1Q_RgX/exec',
+  // اختیاری: اگر برای ثبت ایده فایل گوگل‌شیت کاملاً جداگانه‌ای دارید، لینک وب‌اپ آن را اینجا بگذارید (در غیر این صورت خالی بماند)
+  googleSheetIdeasWebhookUrl: '',
   baleUrl: 'https://ble.ir/pardisrahisho_pr',
   telegramUrl: 'https://t.me/alone_knight1380',
 };

@@ -35,7 +35,7 @@ export const SubfilterBar: React.FC = () => {
   const activeValue = isMacroLayer ? selectedDomain : selectedMacro;
   const setActiveValue = isMacroLayer ? setSelectedDomain : setSelectedMacro;
   const themes = isMacroLayer ? DOMAIN_THEMES : MACRO_THEMES;
-  const labelText = isMacroLayer ? 'فیلتر حوزه تخصصی:' : 'فیلتر کلان‌محور دانشمند:';
+  const labelText = isMacroLayer ? 'فیلتر حوزه تخصصی:' : 'فیلتر کلان‌محور:';
   const allLabelText = isMacroLayer ? 'همه حوزه‌ها' : 'همه کلان‌محورها';
 
   return (
