@@ -3,7 +3,7 @@ import { CategoryTheme } from '../types/atlas';
 export const CONTACT_CONFIG = {
   // آدرس وب‌اپ Google Apps Script برای نظرات و پیشنهادها (و پیش‌فرض برای ثبت ایده)
   googleSheetWebhookUrl:
-    'https://script.google.com/macros/s/AKfycby0SxKkYCX5yiNr89ceshZvWqEXTHj_MS1E_hVdzcWdPPhT5hb9FbX0jUqv5fxEOeaw/exec',
+    'https://script.google.com/macros/s/AKfycbyhb7rXOeXqFfdM_8nbRsUhuO4NJWYN9DFNmUTYf3Zx4_LeGf17yV9HYHWY8e5K9Hx8/exec',
   // اختیاری: اگر برای ثبت ایده فایل گوگل‌شیت کاملاً جداگانه‌ای دارید، لینک وب‌اپ آن را اینجا بگذارید (در غیر این صورت خالی بماند)
   googleSheetIdeasWebhookUrl: '',
   baleUrl: 'https://ble.ir/pardisrahisho_pr',
