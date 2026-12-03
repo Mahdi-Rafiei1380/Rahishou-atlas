@@ -2,7 +2,7 @@ import { CategoryTheme } from '../types/atlas';
 
 export const CONTACT_CONFIG = {
   googleSheetWebhookUrl:
-    'https://script.google.com/macros/s/AKfycbzPFkO6Jw6KZEebgU1uHqrcm8Xy9YWGOH6LyFm8SBO97lkGPXWJ3orizvnBuMEXRKMo/exec',
+    'https://script.google.com/macros/s/AKfycbxtTEo2FjeVpVyb-9RvpuUsx8EMEkjrSqdsh3TN9kAmNEBgBErD9lNeMBKmtM1Q_RgX/exec',
   baleUrl: 'https://ble.ir/pardisrahisho_pr',
   telegramUrl: 'https://t.me/alone_knight1380',
 };
