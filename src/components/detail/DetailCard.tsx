@@ -20,7 +20,7 @@ export const DetailCard: React.FC = () => {
     activeItem,
     filteredItems,
     selectItemById,
-    openFeedbackModal,
+    openFeedbackPage,
     openIdeaSubmission,
     showToast,
     jumpToMacro,
@@ -136,7 +136,7 @@ export const DetailCard: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => openFeedbackModal(activeItem)}
+            onClick={() => openFeedbackPage(activeItem)}
             title="ثبت نظر یا پیشنهاد اصلاحی برای این ریزمحور"
             className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700/80 hover:bg-emerald-500/10 dark:hover:bg-emerald-400/20 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200 dark:border-slate-600/60 flex items-center justify-center transition-colors cursor-pointer"
           >

@@ -10,7 +10,7 @@ export interface AtlasItem {
   macro: string;
 }
 
-export type ViewMode = 'home' | 'tree' | 'matrix' | 'submit';
+export type ViewMode = 'home' | 'tree' | 'matrix' | 'submit' | 'feedback';
 export type GroupingLayer = 'macro' | 'domain';
 export type ThemeMode = 'light' | 'dark';
 
@@ -53,6 +53,8 @@ export interface IdeaFormField {
   helper?: string;
   type: IdeaFieldType;
   required?: boolean;
+  minLength?: number;
+  maxLength?: number;
   rows?: number;
   colSpan?: 1 | 2;
   options?: string[];

@@ -8,7 +8,7 @@ import { HomeHero } from './components/home/HomeHero';
 import { MacroGrid } from './components/home/MacroGrid';
 import { TreeExplorer } from './components/tree/TreeExplorer';
 import { IdeaSubmitView } from './components/submit/IdeaSubmitView';
-import { FeedbackModal } from './components/modal/FeedbackModal';
+import { FeedbackView } from './components/feedback/FeedbackView';
 import { Toast } from './components/modal/Toast';
 
 const pageTransition = {
@@ -42,6 +42,12 @@ const MainContent: React.FC = () => {
             <IdeaSubmitView />
           </motion.div>
         )}
+
+        {viewMode === 'feedback' && (
+          <motion.div key="feedback" {...pageTransition}>
+            <FeedbackView />
+          </motion.div>
+        )}
       </AnimatePresence>
     </main>
   );
@@ -56,7 +62,6 @@ export const App: React.FC = () => {
           <Header />
           <MainContent />
           <Footer />
-          <FeedbackModal />
           <Toast />
         </div>
       </AtlasProvider>

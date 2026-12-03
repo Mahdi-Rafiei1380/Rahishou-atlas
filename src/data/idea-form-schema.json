@@ -11,23 +11,27 @@
         {
           "id": "applicantName",
           "label": "نام و نام خانوادگی متقاضی",
-          "placeholder": "مثلاً: علی رضایی",
+          "placeholder": "حداقل ۵ کاراکتر (مثلاً: علی رضایی)",
           "type": "text",
           "required": true,
+          "minLength": 5,
+          "maxLength": 150,
           "colSpan": 1
         },
         {
           "id": "teamName",
           "label": "نام تیم یا شرکت",
-          "placeholder": "نام تیم فناور یا واحد متقاضی",
+          "placeholder": "حداقل ۵ کاراکتر (نام تیم فناور یا واحد متقاضی)",
           "type": "text",
           "required": true,
+          "minLength": 5,
+          "maxLength": 150,
           "colSpan": 1
         },
         {
           "id": "contactPhone",
           "label": "شماره تماس",
-          "placeholder": "۰۹۱۲۰۰۰۰۰۰۰",
+          "placeholder": "09120000000",
           "type": "tel",
           "required": true,
           "colSpan": 1
@@ -38,6 +42,7 @@
           "placeholder": "example@domain.com",
           "type": "email",
           "required": false,
+          "maxLength": 150,
           "colSpan": 1
         }
       ]
@@ -45,7 +50,7 @@
     {
       "id": "idea_core",
       "title": "اطلاعات پایه ایده",
-      "description": "عنوان پیشنهادی محصول یا طرح خود را وارد کنید (ریزمحور مرتبط را در بخش بالای فرم انتخاب نمایید).",
+      "description": "عنوان پیشنهادی محصول یا طرح خود را وارد کنید (انتخاب ریزمحور مرتبط اختیاری است).",
       "fields": [
         {
           "id": "ideaTitle",
@@ -53,6 +58,8 @@
           "placeholder": "عنوان شفاف و گویا برای محصول، تجهیز، ماده یا سامانه پیشنهادی",
           "type": "text",
           "required": true,
+          "minLength": 5,
+          "maxLength": 300,
           "colSpan": 2
         }
       ]
@@ -67,7 +74,8 @@
           "helper": "چه مشکلی را در کدام صنعت یا کاربرد شناسایی کرده‌اید؟ چرا حل آن مهم است؟",
           "placeholder": "مسئله واقعی صنعت، گلوگاه فعلی و اهمیت اقتصادی یا فنی حل آن را شرح دهید...",
           "type": "textarea",
-          "required": true,
+          "required": false,
+          "maxLength": 5000,
           "rows": 4,
           "colSpan": 2
         },
@@ -78,6 +86,7 @@
           "placeholder": "ماهیت فنی راهکار، سازوکار عملکرد و ویژگی‌های کلیدی محصول را توضیح دهید...",
           "type": "textarea",
           "required": true,
+          "maxLength": 5000,
           "rows": 4,
           "colSpan": 2
         }
@@ -94,6 +103,7 @@
           "placeholder": "نمونه‌های داخلی یا خارجی موجود در بازار، قیمت تقریبی و لینک منبع...",
           "type": "textarea",
           "required": false,
+          "maxLength": 5000,
           "rows": 3,
           "colSpan": 2
         },
@@ -103,7 +113,8 @@
           "helper": "راهکار شما چه تفاوتی با نمونه‌های موجود دارد؟ (قیمت، کیفیت، راندمان و ...)",
           "placeholder": "تفاوت‌های کلیدی و برتری‌های فنی یا اقتصادی طرح نسبت به رقبا...",
           "type": "textarea",
-          "required": true,
+          "required": false,
+          "maxLength": 5000,
           "rows": 3,
           "colSpan": 2
         },
@@ -113,7 +124,8 @@
           "helper": "چه کسی خریدار است؟ بازار داخل یا خارج؟ شواهد نیاز و میزان تقاضا (در صورت اطلاع) چیست؟",
           "placeholder": "صنایع و مشتریان هدف، حجم تقاضا و شواهد نیاز بازار...",
           "type": "textarea",
-          "required": true,
+          "required": false,
+          "maxLength": 5000,
           "rows": 3,
           "colSpan": 2
         },
@@ -124,6 +136,7 @@
           "placeholder": "مدل فروش یا اشتراک، برآورد هزینه تمام‌شده و قیمت فروش...",
           "type": "textarea",
           "required": false,
+          "maxLength": 5000,
           "rows": 3,
           "colSpan": 2
         }
@@ -140,6 +153,7 @@
           "placeholder": "فهرست تجهیزات و زیرساخت‌های موجود در اختیار تیم و موارد مورد نیاز...",
           "type": "textarea",
           "required": false,
+          "maxLength": 5000,
           "rows": 3,
           "colSpan": 2
         },
@@ -150,6 +164,7 @@
           "placeholder": "استانداردهای فنی، گواهینامه‌های آزمایشگاهی یا مجوزهای قانونی مورد نیاز...",
           "type": "textarea",
           "required": false,
+          "maxLength": 5000,
           "rows": 2,
           "colSpan": 2
         },
@@ -175,7 +190,8 @@
           "helper": "سوابق فنی، پژوهشی یا اجرایی اعضای تیم را به‌اختصار بنویسید.",
           "placeholder": "ترکیب تیم، تخصص‌های کلیدی و تجربه‌های مرتبط قبلی...",
           "type": "textarea",
-          "required": true,
+          "required": false,
+          "maxLength": 5000,
           "rows": 3,
           "colSpan": 2
         },
@@ -186,6 +202,18 @@
           "placeholder": "خروجی قابل سنجش و آزمایش در پایان دوره رشد و مهم‌ترین نیازهای حمایتی...",
           "type": "textarea",
           "required": true,
+          "maxLength": 5000,
+          "rows": 3,
+          "colSpan": 2
+        },
+        {
+          "id": "additionalNotes",
+          "label": "توضیحات تکمیلی تیم",
+          "helper": "اگر توضیح، نکته یا فایل/لینک تکمیلی دیگری مد نظر تیم هست، اینجا بنویسید.",
+          "placeholder": "توضیحات تکمیلی اختیاری...",
+          "type": "textarea",
+          "required": false,
+          "maxLength": 5000,
           "rows": 3,
           "colSpan": 2
         }

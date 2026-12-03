@@ -4,7 +4,7 @@ import { useAtlas } from '../../context/AtlasContext';
 import { CONTACT_CONFIG } from '../../lib/constants';
 
 export const Footer: React.FC = () => {
-  const { openFeedbackModal } = useAtlas();
+  const { openFeedbackPage } = useAtlas();
 
   return (
     <footer className="mt-auto border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md py-5 transition-colors no-print print:hidden">
@@ -65,15 +65,15 @@ export const Footer: React.FC = () => {
             </svg>
           </a>
 
-          {/* Open Feedback Modal */}
+          {/* Open Feedback Page (General Mode) */}
           <button
             type="button"
-            onClick={() => openFeedbackModal(null)}
+            onClick={() => openFeedbackPage(null)}
             title="ثبت نظر و پیشنهاد"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <MessageSquarePlus size={14} />
-            <span>ثبت نظر یا ایده</span>
+            <span>ثبت نظر و پیشنهاد</span>
           </button>
         </div>
       </div>

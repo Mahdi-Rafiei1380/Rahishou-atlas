@@ -16,6 +16,7 @@ import rawSchema from '../../data/idea-form-schema.json';
 import { IdeaFormSchema, IdeaFormField } from '../../types/atlas';
 import { CONTACT_CONFIG, MACROS, DOMAINS, MACRO_THEMES } from '../../lib/constants';
 import { toFa } from '../../lib/utils';
+import { validateFieldValue, toEnDigits } from '../../lib/validation';
 
 const schema = rawSchema as IdeaFormSchema;
 const DRAFT_STORAGE_KEY = 'rahishou_idea_draft_v1';
@@ -45,7 +46,7 @@ export const IdeaSubmitView: React.FC = () => {
     return {};
   });
 
-  // Cascading Atlas selection state
+  // Cascading Atlas selection state (optional)
   const [selectedMacro, setSelectedMacro] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
@@ -95,11 +96,6 @@ export const IdeaSubmitView: React.FC = () => {
       setSelectedMacro(found.macro);
       setSelectedDomain(found.domain);
       setSelectedSubaxisId(found.id);
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next.subaxis;
-        return next;
-      });
     }
   }, [preselectedIdeaItemId, items]);
 
@@ -119,7 +115,8 @@ export const IdeaSubmitView: React.FC = () => {
     } catch (_) {}
   }, [values, selectedMacro, selectedDomain, selectedSubaxisId, submittedSummary]);
 
-  const isCustomAxis = selectedMacro === CUSTOM_AXIS_VALUE || selectedSubaxisId === CUSTOM_AXIS_VALUE;
+  const isCustomAxis =
+    selectedMacro === CUSTOM_AXIS_VALUE || selectedSubaxisId === CUSTOM_AXIS_VALUE;
 
   // Filtered options for cascading dropdowns
   const availableDomains = useMemo(() => {
@@ -166,11 +163,6 @@ export const IdeaSubmitView: React.FC = () => {
   const handleSubaxisChange = (val: string) => {
     setSelectedSubaxisId(val);
     setPreselectedIdeaItemId('');
-    setErrors((prev) => {
-      const next = { ...prev };
-      delete next.subaxis;
-      return next;
-    });
     if (val && val !== CUSTOM_AXIS_VALUE) {
       const item = items.find((x) => x.id === val);
       if (item) {
@@ -191,7 +183,7 @@ export const IdeaSubmitView: React.FC = () => {
     }
   };
 
-  // Compute completion progress across required fields + atlas selection
+  // Compute completion progress across required fields
   const allFields = useMemo(
     () => schema.sections.flatMap((s) => s.fields),
     []
@@ -202,13 +194,13 @@ export const IdeaSubmitView: React.FC = () => {
   );
 
   const filledRequiredCount = useMemo(() => {
-    let count = requiredFields.filter((f) => Boolean((values[f.id] || '').trim())).length;
-    if (selectedSubaxisId) count += 1;
-    return count;
-  }, [requiredFields, values, selectedSubaxisId]);
+    return requiredFields.filter((f) => !validateFieldValue(values[f.id] || '', f)).length;
+  }, [requiredFields, values]);
 
-  const totalRequiredCount = requiredFields.length + 1; // +1 for Atlas subaxis / custom choice
-  const progressPct = Math.round((filledRequiredCount / totalRequiredCount) * 100);
+  const totalRequiredCount = requiredFields.length;
+  const progressPct = totalRequiredCount
+    ? Math.round((filledRequiredCount / totalRequiredCount) * 100)
+    : 100;
 
   const handleResetForm = () => {
     setValues({});
@@ -228,18 +220,16 @@ export const IdeaSubmitView: React.FC = () => {
     e.preventDefault();
 
     const newErrors: Record<string, string> = {};
-    if (!selectedSubaxisId) {
-      newErrors.subaxis = 'لطفاً ریزمحور مرتبط (یا گزینه ایده جدید خارج از ریزمحورها) را انتخاب کنید.';
-    }
-    requiredFields.forEach((f) => {
-      if (!(values[f.id] || '').trim()) {
-        newErrors[f.id] = `تکمیل فیلد «${f.label}» الزامی است.`;
+    allFields.forEach((f) => {
+      const errMsg = validateFieldValue(values[f.id] || '', f);
+      if (errMsg) {
+        newErrors[f.id] = errMsg;
       }
     });
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      showToast('لطفاً فیلدهای الزامی مشخص‌شده را تکمیل کنید.');
+      showToast('لطفاً خطاهای مشخص‌شده در فرم را برطرف کنید.');
       const firstErrorKey = Object.keys(newErrors)[0];
       const el = document.getElementById(`idea-field-${firstErrorKey}`);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -253,12 +243,12 @@ export const IdeaSubmitView: React.FC = () => {
       submittedAt: new Date().toISOString(),
       applicantName: (values.applicantName || '').trim(),
       teamName: (values.teamName || '').trim(),
-      contactPhone: (values.contactPhone || '').trim(),
+      contactPhone: toEnDigits((values.contactPhone || '').trim()),
       contactEmail: (values.contactEmail || '').trim(),
       ideaTitle: (values.ideaTitle || '').trim(),
       macro: isCustomAxis
         ? 'خارج از ریزمحورهای فعلی'
-        : selectedSubaxisItem?.macro || selectedMacro,
+        : selectedSubaxisItem?.macro || selectedMacro || '',
       domain: selectedSubaxisItem?.domain || selectedDomain || '',
       axis: selectedSubaxisItem?.axis || '',
       subaxisId: isCustomAxis ? 'CUSTOM' : selectedSubaxisItem?.id || '',
@@ -276,6 +266,7 @@ export const IdeaSubmitView: React.FC = () => {
       currentStage: (values.currentStage || '').trim(),
       teamExpertise: (values.teamExpertise || '').trim(),
       expectedOutcome: (values.expectedOutcome || '').trim(),
+      additionalNotes: (values.additionalNotes || '').trim(),
       pageUrl: window.location.href,
     };
 
@@ -310,7 +301,7 @@ export const IdeaSubmitView: React.FC = () => {
       setSubmittedSummary({
         ideaTitle: payload.ideaTitle,
         teamName: payload.teamName,
-        subaxisLabel: payload.subaxisTitle,
+        subaxisLabel: payload.subaxisTitle || 'ثبت عمومی (بدون انتخاب ریزمحور)',
       });
       setValues({});
       setSelectedMacro('');
@@ -386,17 +377,25 @@ export const IdeaSubmitView: React.FC = () => {
         )}
 
         {field.type === 'textarea' ? (
-          <textarea
-            rows={field.rows || 3}
-            value={val}
-            onChange={(e) => handleFieldChange(field.id, e.target.value)}
-            placeholder={field.placeholder}
-            className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 transition-all ${
-              err
-                ? 'border-rose-400 focus:ring-rose-500/30'
-                : 'border-slate-200 dark:border-slate-700/80 focus:ring-emerald-500/30'
-            }`}
-          />
+          <div>
+            <textarea
+              rows={field.rows || 3}
+              value={val}
+              maxLength={field.maxLength}
+              onChange={(e) => handleFieldChange(field.id, e.target.value)}
+              placeholder={field.placeholder}
+              className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 transition-all ${
+                err
+                  ? 'border-rose-400 focus:ring-rose-500/30'
+                  : 'border-slate-200 dark:border-slate-700/80 focus:ring-emerald-500/30'
+              }`}
+            />
+            {field.maxLength && (
+              <div className="mt-1 text-left text-[10px] text-slate-400">
+                {toFa(val.length)} / {toFa(field.maxLength)} کاراکتر
+              </div>
+            )}
+          </div>
         ) : field.type === 'radio-cards' ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {(field.options || []).map((opt) => {
@@ -429,6 +428,7 @@ export const IdeaSubmitView: React.FC = () => {
           <input
             type={field.type}
             value={val}
+            maxLength={field.maxLength}
             onChange={(e) => handleFieldChange(field.id, e.target.value)}
             placeholder={field.placeholder}
             dir={field.type === 'tel' || field.type === 'email' ? 'ltr' : 'rtl'}
@@ -505,7 +505,7 @@ export const IdeaSubmitView: React.FC = () => {
 
       {/* Form Body */}
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
-        {/* Atlas Cascading Subaxis Selector */}
+        {/* Atlas Cascading Subaxis Selector (Optional, no ID code shown) */}
         <section
           id="idea-field-subaxis"
           className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-5 sm:p-7 shadow-glass-light dark:shadow-glass-dark"
@@ -513,11 +513,11 @@ export const IdeaSubmitView: React.FC = () => {
           <div className="flex items-center gap-2 mb-1">
             <Bookmark size={17} className="text-emerald-600 dark:text-emerald-400" />
             <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-              انتخاب ریزمحور منتخب از اطلس راهی‌شو <span className="text-rose-500">*</span>
+              انتخاب ریزمحور مرتبط از اطلس راهی‌شو (اختیاری)
             </h2>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
-            ایده خود را به یکی از {toFa(items.length)} ریزمحور اطلس متصل کنید تا کد ریزمحور به‌صورت خودکار ثبت شود.
+            در صورت تمایل، ایده خود را به یکی از {toFa(items.length)} ریزمحور اطلس متصل کنید یا گزینه ایده جدید را انتخاب نمایید.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3.5">
@@ -568,66 +568,43 @@ export const IdeaSubmitView: React.FC = () => {
             </div>
           </div>
 
-          {/* Subaxis Selector */}
+          {/* Subaxis Selector (No ID code displayed) */}
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
-              ۳. عنوان ریزمحور منتخب <span className="text-rose-500">*</span>
+              ۳. عنوان ریزمحور منتخب
             </label>
             <select
               value={selectedSubaxisId}
               onChange={(e) => handleSubaxisChange(e.target.value)}
-              className={`w-full px-3 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 ${
-                errors.subaxis
-                  ? 'border-rose-400 focus:ring-rose-500/30'
-                  : 'border-slate-200 dark:border-slate-700/80 focus:ring-emerald-500/30'
-              }`}
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30"
             >
-              <option value="">لطفاً ریزمحور مورد نظر خود را انتخاب کنید...</option>
+              <option value="">انتخاب ریزمحور (اختیاری)...</option>
               <option value={CUSTOM_AXIS_VALUE}>
                 ★ پیشنهاد ایده جدید خارج از ریزمحورهای فعلی
               </option>
               {availableSubaxes.map((item) => (
                 <option key={item.id} value={item.id}>
-                  [{item.id}] {item.subaxis} ({item.domain})
+                  {item.subaxis} ({item.domain})
                 </option>
               ))}
             </select>
           </div>
 
-          {errors.subaxis && (
-            <p className="mt-2 flex items-center gap-1 text-[11px] font-medium text-rose-500">
-              <AlertCircle size={12} />
-              <span>{errors.subaxis}</span>
-            </p>
-          )}
-
-          {/* Selected Subaxis Summary Card */}
+          {/* Selected Subaxis Summary Card (No ID code displayed) */}
           {selectedSubaxisItem && activeMacroTheme && (
             <div
-              className="mt-4 p-3.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2"
+              className="mt-4 p-3.5 rounded-xl border text-xs"
               style={{
                 backgroundColor: isDark ? activeMacroTheme.darkSoft : activeMacroTheme.soft,
                 borderColor: isDark ? activeMacroTheme.darkBorder : activeMacroTheme.border,
               }}
             >
-              <div className="space-y-0.5">
-                <div className="font-bold text-slate-900 dark:text-white">
-                  {selectedSubaxisItem.subaxis}
-                </div>
-                <div className="text-[11px] text-slate-600 dark:text-slate-300">
-                  {selectedSubaxisItem.macro} · {selectedSubaxisItem.domain} · {selectedSubaxisItem.axis}
-                </div>
+              <div className="font-bold text-slate-900 dark:text-white">
+                {selectedSubaxisItem.subaxis}
               </div>
-              <span
-                className="px-2.5 py-1 rounded-lg font-mono text-xs font-bold text-white shrink-0"
-                style={{
-                  backgroundColor: isDark
-                    ? activeMacroTheme.color
-                    : activeMacroTheme.color,
-                }}
-              >
-                کد ریزمحور: {selectedSubaxisItem.id}
-              </span>
+              <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">
+                {selectedSubaxisItem.macro} · {selectedSubaxisItem.domain} · {selectedSubaxisItem.axis}
+              </div>
             </div>
           )}
         </section>

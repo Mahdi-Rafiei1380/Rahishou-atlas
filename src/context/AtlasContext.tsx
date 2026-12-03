@@ -14,8 +14,7 @@ interface AtlasContextType {
   selectedDomain: string;
   searchQuery: string;
   isDrawerOpen: boolean;
-  isFeedbackModalOpen: boolean;
-  feedbackItem: AtlasItem | null;
+  preselectedFeedbackItemId: string;
   preselectedIdeaItemId: string;
   toastMessage: string | null;
 
@@ -29,8 +28,8 @@ interface AtlasContextType {
   setActiveItem: (item: AtlasItem | null) => void;
   selectItemById: (id: string) => void;
   setIsDrawerOpen: (open: boolean) => void;
-  openFeedbackModal: (item?: AtlasItem | null) => void;
-  closeFeedbackModal: () => void;
+  openFeedbackPage: (item?: AtlasItem | null) => void;
+  setPreselectedFeedbackItemId: (id: string) => void;
   openIdeaSubmission: (item?: AtlasItem | null) => void;
   setPreselectedIdeaItemId: (id: string) => void;
   showToast: (message: string) => void;
@@ -59,8 +58,7 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeItemId, setActiveItemId] = useState<string>('');
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
-  const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState<boolean>(false);
-  const [feedbackItem, setFeedbackItem] = useState<AtlasItem | null>(null);
+  const [preselectedFeedbackItemId, setPreselectedFeedbackItemId] = useState<string>('');
   const [preselectedIdeaItemId, setPreselectedIdeaItemId] = useState<string>('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -135,6 +133,15 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return;
       }
 
+      if (urlView === 'feedback') {
+        setViewModeState('feedback');
+        if (urlId) {
+          const found = items.find((x) => x.id.toUpperCase() === urlId.toUpperCase());
+          if (found) setPreselectedFeedbackItemId(found.id);
+        }
+        return;
+      }
+
       if (urlView === 'matrix') {
         setViewModeState('home');
         return;
@@ -175,9 +182,9 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           url.searchParams.delete('id');
           url.searchParams.set('view', 'matrix');
           window.history.pushState({ view: mode }, '', url.toString());
-        } else if (mode === 'submit') {
+        } else if (mode === 'submit' || mode === 'feedback') {
           url.searchParams.delete('id');
-          url.searchParams.set('view', 'submit');
+          url.searchParams.set('view', mode);
           window.history.pushState({ view: mode }, '', url.toString());
         } else if (mode === 'tree') {
           url.searchParams.delete('view');
@@ -254,24 +261,18 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }, 3500);
   }, []);
 
-  const openFeedbackModal = useCallback(
+  const openFeedbackPage = useCallback(
     (item?: AtlasItem | null) => {
-      setFeedbackItem(item || activeItem);
-      setIsFeedbackModalOpen(true);
+      setPreselectedFeedbackItemId(item?.id || '');
+      setViewMode('feedback');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [activeItem]
+    [setViewMode]
   );
-
-  const closeFeedbackModal = useCallback(() => {
-    setIsFeedbackModalOpen(false);
-    setFeedbackItem(null);
-  }, []);
 
   const openIdeaSubmission = useCallback(
     (item?: AtlasItem | null) => {
-      if (item?.id) {
-        setPreselectedIdeaItemId(item.id);
-      }
+      setPreselectedIdeaItemId(item?.id || '');
       setViewMode('submit');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -291,8 +292,7 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         selectedDomain,
         searchQuery,
         isDrawerOpen,
-        isFeedbackModalOpen,
-        feedbackItem,
+        preselectedFeedbackItemId,
         preselectedIdeaItemId,
         toastMessage,
         setViewMode,
@@ -304,8 +304,8 @@ export const AtlasProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setActiveItem: (item) => (item ? selectItemById(item.id) : null),
         selectItemById,
         setIsDrawerOpen,
-        openFeedbackModal,
-        closeFeedbackModal,
+        openFeedbackPage,
+        setPreselectedFeedbackItemId,
         openIdeaSubmission,
         setPreselectedIdeaItemId,
         showToast,
