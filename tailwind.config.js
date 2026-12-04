@@ -8,7 +8,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        vazir: ['Vazirmatn', 'IRANSansX', 'system-ui', 'sans-serif'],
+        vazir: ['Dastkhat', 'system-ui', 'sans-serif'],
+        dastkhat: ['Dastkhat', 'system-ui', 'sans-serif'],
       },
       colors: {
         canvas: {

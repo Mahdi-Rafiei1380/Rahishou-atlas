@@ -1,9 +1,10 @@
-@import '@fontsource/vazirmatn/300.css';
-@import '@fontsource/vazirmatn/400.css';
-@import '@fontsource/vazirmatn/500.css';
-@import '@fontsource/vazirmatn/600.css';
-@import '@fontsource/vazirmatn/700.css';
-@import '@fontsource/vazirmatn/800.css';
+@font-face {
+  font-family: 'Dastkhat';
+  src: url('./assets/fonts/Dastkhat-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 @tailwind base;
 @tailwind components;
@@ -31,7 +32,7 @@
 
 html {
   scroll-behavior: smooth;
-  font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  font-family: 'Dastkhat', system-ui, -apple-system, sans-serif;
 }
 
 body {

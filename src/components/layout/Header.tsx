@@ -1,18 +1,15 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { GitFork, Home, ListTree, Lightbulb, Moon, Sun } from 'lucide-react';
+import { GitFork, Home, ListTree, Lightbulb } from 'lucide-react';
 import { useAtlas } from '../../context/AtlasContext';
 import { ViewMode } from '../../types/atlas';
+import { DayNightToggle } from './DayNightToggle';
 
 export const Header: React.FC = () => {
   const {
     viewMode,
     setViewMode,
-    theme,
-    toggleTheme,
   } = useAtlas();
-
-  const isDark = theme === 'dark';
 
   const navItems: { id: ViewMode; label: string; icon: React.ReactNode }[] = [
     { id: 'home', label: 'خانه', icon: <Home size={14} /> },
@@ -75,16 +72,8 @@ export const Header: React.FC = () => {
             })}
           </nav>
 
-          {/* Dark/Light Theme Toggle */}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="تغییر تم تاریک و روشن"
-            title={isDark ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'}
-            className="w-9 h-9 rounded-xl bg-slate-200/60 dark:bg-slate-800/60 border border-slate-300/40 dark:border-slate-700/50 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white flex items-center justify-center transition-transform hover:scale-105 cursor-pointer shrink-0"
-          >
-            {isDark ? <Sun size={17} className="text-amber-400" /> : <Moon size={17} />}
-          </button>
+          {/* Interactive Day/Night Toggle */}
+          <DayNightToggle />
         </div>
       </div>
     </header>

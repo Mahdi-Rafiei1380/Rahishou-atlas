@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   MessageSquarePlus,
   Send,
@@ -14,7 +14,13 @@ import confetti from 'canvas-confetti';
 import { useAtlas } from '../../context/AtlasContext';
 import { CONTACT_CONFIG, MACROS, DOMAINS, MACRO_THEMES } from '../../lib/constants';
 import { toFa } from '../../lib/utils';
-import { validateFieldValue, toEnDigits } from '../../lib/validation';
+import {
+  validateFieldValue,
+  toEnDigits,
+  checkSubmissionRateLimit,
+  recordSubmissionTimestamp,
+} from '../../lib/validation';
+import { AtlasSelect } from '../ui/AtlasSelect';
 
 const MAX_TEXT_LEN = 5000;
 
@@ -44,6 +50,8 @@ export const FeedbackView: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+  const formLoadedAtRef = useRef<number>(Date.now());
 
   // Sync preselected item when opened from DetailCard, or reset to general mode when opened from Footer
   useEffect(() => {
@@ -95,6 +103,18 @@ export const FeedbackView: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Anti-spam: honeypot or instant bot submit (< 2.5s)
+    if (honeypot.trim() !== '' || Date.now() - formLoadedAtRef.current < 2500) {
+      showToast('درخواست شما ثبت نشد. لطفاً چند لحظه صبر کرده و دوباره تلاش کنید.');
+      return;
+    }
+
+    const rateLimitMsg = checkSubmissionRateLimit();
+    if (rateLimitMsg) {
+      showToast(rateLimitMsg);
+      return;
+    }
 
     // No fields are required in FeedbackView, but validate format/bounds if filled
     const newErrors: Record<string, string> = {};
@@ -157,6 +177,7 @@ export const FeedbackView: React.FC = () => {
         : 'بازخورد کلی (بدون ریزمحور خاص)',
       macro: selectedSubaxisItem ? selectedSubaxisItem.macro : selectedMacro,
       domain: selectedSubaxisItem ? selectedSubaxisItem.domain : selectedDomain,
+      hp: honeypot,
       pageUrl: window.location.href,
     };
 
@@ -181,6 +202,7 @@ export const FeedbackView: React.FC = () => {
         });
       } catch (_) {}
 
+      recordSubmissionTimestamp();
       setName('');
       setPhone('');
       setEmail('');
@@ -266,6 +288,23 @@ export const FeedbackView: React.FC = () => {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {/* Honeypot anti-bot trap (invisible to humans) */}
+        <div
+          aria-hidden="true"
+          className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden"
+        >
+          <label htmlFor="fb-hp-field">Website</label>
+          <input
+            id="fb-hp-field"
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+          />
+        </div>
+
         {/* Optional Subaxis Scope Selector */}
         <section className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md rounded-2xl border border-slate-200/90 dark:border-slate-700/80 p-5 sm:p-7 shadow-glass-light dark:shadow-glass-dark">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -293,43 +332,39 @@ export const FeedbackView: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                 کلان‌محور
               </label>
-              <select
+              <AtlasSelect
                 value={selectedMacro}
-                onChange={(e) => {
-                  setSelectedMacro(e.target.value);
+                onValueChange={(val) => {
+                  setSelectedMacro(val);
                   setSelectedDomain('');
                   setSelectedSubaxisId('');
                 }}
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30"
-              >
-                <option value="">بازخورد کلی (بدون انتخاب کلان‌محور)</option>
-                {MACROS.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
+                placeholder="بازخورد کلی (بدون انتخاب کلان‌محور)"
+                ariaLabel="انتخاب کلان‌محور"
+                options={[
+                  { value: '', label: 'بازخورد کلی (بدون انتخاب کلان‌محور)' },
+                  ...MACROS.map((m) => ({ value: m, label: m })),
+                ]}
+              />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
                 حوزه تخصصی
               </label>
-              <select
+              <AtlasSelect
                 value={selectedDomain}
-                onChange={(e) => {
-                  setSelectedDomain(e.target.value);
+                onValueChange={(val) => {
+                  setSelectedDomain(val);
                   setSelectedSubaxisId('');
                 }}
-                className="w-full px-3 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30"
-              >
-                <option value="">همه حوزه‌ها</option>
-                {availableDomains.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
+                placeholder="همه حوزه‌ها"
+                ariaLabel="انتخاب حوزه تخصصی"
+                options={[
+                  { value: '', label: 'همه حوزه‌ها' },
+                  ...availableDomains.map((d) => ({ value: d, label: d })),
+                ]}
+              />
             </div>
           </div>
 
@@ -337,10 +372,9 @@ export const FeedbackView: React.FC = () => {
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">
               ریزمحور مرتبط
             </label>
-            <select
+            <AtlasSelect
               value={selectedSubaxisId}
-              onChange={(e) => {
-                const val = e.target.value;
+              onValueChange={(val) => {
                 setSelectedSubaxisId(val);
                 if (val) {
                   const found = items.find((x) => x.id === val);
@@ -350,15 +384,18 @@ export const FeedbackView: React.FC = () => {
                   }
                 }
               }}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30"
-            >
-              <option value="">بازخورد کلی درباره کل اطلس و سایت</option>
-              {availableSubaxes.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.subaxis} ({item.domain})
-                </option>
-              ))}
-            </select>
+              searchable
+              searchPlaceholder="جست‌وجو در عنوان ریزمحورها..."
+              placeholder="بازخورد کلی درباره کل اطلس و سایت"
+              ariaLabel="انتخاب ریزمحور مرتبط"
+              options={[
+                { value: '', label: 'بازخورد کلی درباره کل اطلس و سایت' },
+                ...availableSubaxes.map((item) => ({
+                  value: item.id,
+                  label: `${item.subaxis} (${item.domain})`,
+                })),
+              ]}
+            />
           </div>
 
           {selectedSubaxisItem && activeMacroTheme && (
@@ -457,16 +494,17 @@ export const FeedbackView: React.FC = () => {
             <label className="block text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 mb-1">
               موضوع پیام
             </label>
-            <select
+            <AtlasSelect
               value={type}
-              onChange={(e) => setType(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30"
-            >
-              <option value="بازخورد کلی درباره اطلس و سایت">بازخورد کلی درباره اطلس و سایت</option>
-              <option value="پیشنهاد اصلاح یا تکمیل ریزمحور">پیشنهاد اصلاح یا تکمیل ریزمحور</option>
-              <option value="پیشنهاد موضوع جدید">پیشنهاد موضوع یا محور جدید</option>
-              <option value="گزارش خطا یا پیشنهاد بهبود رابط کاربری">گزارش خطا یا پیشنهاد بهبود رابط کاربری</option>
-            </select>
+              onValueChange={setType}
+              ariaLabel="انتخاب موضوع پیام"
+              options={[
+                { value: 'بازخورد کلی درباره اطلس و سایت', label: 'بازخورد کلی درباره اطلس و سایت' },
+                { value: 'پیشنهاد اصلاح یا تکمیل ریزمحور', label: 'پیشنهاد اصلاح یا تکمیل ریزمحور' },
+                { value: 'پیشنهاد موضوع جدید', label: 'پیشنهاد موضوع یا محور جدید' },
+                { value: 'گزارش خطا یا پیشنهاد بهبود رابط کاربری', label: 'گزارش خطا یا پیشنهاد بهبود رابط کاربری' },
+              ]}
+            />
           </div>
 
           <div>
