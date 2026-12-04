@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAtlas } from '../../context/AtlasContext';
+import '../../styles/day-night-toggle.css';
 
 export const DayNightToggle: React.FC = () => {
   const { theme, toggleTheme } = useAtlas();
@@ -14,58 +15,123 @@ export const DayNightToggle: React.FC = () => {
       title={isDark ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'}
       onClick={toggleTheme}
       dir="ltr"
-      className={`group relative inline-flex items-center w-[58px] h-[30px] rounded-full p-[3px] cursor-pointer overflow-hidden border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 focus-visible:outline-2 focus-visible:outline-emerald-500 focus-visible:outline-offset-2 ${
-        isDark
-          ? 'bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950 border-slate-700/80 shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]'
-          : 'bg-gradient-to-b from-sky-400 via-sky-300 to-cyan-200 border-sky-300/80 shadow-[inset_0_2px_5px_rgba(14,116,144,0.2)]'
-      }`}
+      className={`dn-toggle ${isDark ? 'is-night' : 'is-day'}`}
     >
-      {/* Twinkling Stars (Visible in Dark Mode) */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 transition-all duration-500 ${
-          isDark ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-3'
-        }`}
-      >
-        <span className="absolute top-[6px] left-[9px] w-[2px] h-[2px] rounded-full bg-white animate-pulse" />
-        <span className="absolute top-[16px] left-[14px] w-[2.5px] h-[2.5px] rounded-full bg-amber-100" />
-        <span className="absolute top-[8px] left-[22px] w-[1.5px] h-[1.5px] rounded-full bg-sky-100 animate-pulse" />
-        <span className="absolute bottom-[6px] left-[24px] w-[2px] h-[2px] rounded-full bg-white/80" />
-        {/* Subtle shooting star */}
-        <span
-          className={`absolute top-[9px] left-[11px] w-[10px] h-[1px] bg-gradient-to-r from-transparent via-white to-white/90 rounded-full -rotate-25 transition-all duration-700 ${
-            isDark ? 'opacity-70 translate-x-0 translate-y-0' : 'opacity-0 -translate-x-2 -translate-y-1'
-          }`}
-        />
-      </span>
+      <span className="dn-pill">
+        <span className="dn-layer dn-sky-night" />
 
-      {/* Soft Clouds (Visible in Light Mode) */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 transition-all duration-500 ${
-          isDark ? 'opacity-0 translate-y-3 translate-x-2' : 'opacity-100 translate-y-0 translate-x-0'
-        }`}
-      >
-        <span className="absolute bottom-[3px] right-[7px] w-[14px] h-[7px] rounded-full bg-white/90 shadow-xs" />
-        <span className="absolute bottom-[6px] right-[12px] w-[8px] h-[8px] rounded-full bg-white/95" />
-        <span className="absolute top-[5px] right-[18px] w-[9px] h-[4.5px] rounded-full bg-white/75" />
-      </span>
+        {/* Stars: sparkles + tiny dots */}
+        <svg className="dn-layer dn-stars" viewBox="0 0 530 243" aria-hidden="true">
+          <g transform="translate(70 70) scale(7)">
+            <g className="dn-star" style={{ '--i': 0, '--t': '3.2s' } as React.CSSProperties}>
+              <path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z" />
+            </g>
+          </g>
+          <g transform="translate(160 92) scale(5)">
+            <g className="dn-star" style={{ '--i': 1, '--t': '2.6s' } as React.CSSProperties}>
+              <path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z" />
+            </g>
+          </g>
+          <g transform="translate(232 72) scale(6)">
+            <g className="dn-star" style={{ '--i': 2, '--t': '3.8s' } as React.CSSProperties}>
+              <path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z" />
+            </g>
+          </g>
+          <g transform="translate(250 160) scale(8)">
+            <g className="dn-star" style={{ '--i': 3, '--t': '3.1s' } as React.CSSProperties}>
+              <path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z" />
+            </g>
+          </g>
+          <g transform="translate(120 175) scale(5)">
+            <g className="dn-star" style={{ '--i': 4, '--t': '2.9s' } as React.CSSProperties}>
+              <path d="M0 -1 Q0.12 -0.12 1 0 Q0.12 0.12 0 1 Q-0.12 0.12 -1 0 Q-0.12 -0.12 0 -1Z" />
+            </g>
+          </g>
+          <g transform="translate(48 130)">
+            <g className="dn-star" style={{ '--i': 5, '--t': '2.2s' } as React.CSSProperties}>
+              <circle r="2.4" />
+            </g>
+          </g>
+          <g transform="translate(110 40)">
+            <g className="dn-star" style={{ '--i': 6, '--t': '2.7s' } as React.CSSProperties}>
+              <circle r="1.8" />
+            </g>
+          </g>
+          <g transform="translate(200 130)">
+            <g className="dn-star" style={{ '--i': 7, '--t': '3.4s' } as React.CSSProperties}>
+              <circle r="2.2" />
+            </g>
+          </g>
+          <g transform="translate(296 108)">
+            <g className="dn-star" style={{ '--i': 8, '--t': '2.4s' } as React.CSSProperties}>
+              <circle r="1.6" />
+            </g>
+          </g>
+          <g transform="translate(180 205)">
+            <g className="dn-star" style={{ '--i': 9, '--t': '3s' } as React.CSSProperties}>
+              <circle r="1.8" />
+            </g>
+          </g>
+          <g transform="translate(82 205)">
+            <g className="dn-star" style={{ '--i': 10, '--t': '2.5s' } as React.CSSProperties}>
+              <circle r="1.6" />
+            </g>
+          </g>
+          <g transform="translate(288 45)">
+            <g className="dn-star" style={{ '--i': 11, '--t': '3.6s' } as React.CSSProperties}>
+              <circle r="1.4" />
+            </g>
+          </g>
+        </svg>
 
-      {/* Sun / Moon Eclipse Knob */}
-      <span
-        aria-hidden="true"
-        className={`relative z-10 w-[22px] h-[22px] rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isDark
-            ? 'translate-x-[28px] bg-slate-100 shadow-[0_0_10px_rgba(241,245,249,0.55)]'
-            : 'translate-x-0 bg-gradient-to-br from-yellow-200 via-amber-300 to-amber-500 shadow-[0_0_10px_rgba(251,191,36,0.75)]'
-        }`}
-      >
-        {/* Eclipse Shadow Carve-out for Crescent Moon */}
-        <span
-          className={`absolute -top-[2px] -left-[3px] w-[18px] h-[18px] rounded-full bg-slate-900 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            isDark ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
-          }`}
-        />
+        <span className="dn-shooting" />
+
+        <span className="dn-knob-track">
+          <span className="dn-halo" />
+          <span className="dn-knob">
+            <span className="dn-sun" />
+            <span className="dn-moon">
+              <span className="dn-crater dn-c1" />
+              <span className="dn-crater dn-c2" />
+              <span className="dn-crater dn-c3" />
+            </span>
+          </span>
+        </span>
+
+        {/* Clouds: three layers */}
+        <svg className="dn-cloud dn-cloud-1" viewBox="0 0 530 243" aria-hidden="true">
+          <g fill="var(--cloud-1)">
+            <circle cx="230" cy="232" r="42" />
+            <circle cx="310" cy="205" r="48" />
+            <circle cx="388" cy="172" r="54" />
+            <circle cx="462" cy="110" r="70" />
+            <circle cx="528" cy="48" r="72" />
+            <circle cx="480" cy="262" r="100" />
+            <circle cx="540" cy="150" r="60" />
+          </g>
+        </svg>
+        <svg className="dn-cloud dn-cloud-2" viewBox="0 0 530 243" aria-hidden="true">
+          <g fill="var(--cloud-2)">
+            <circle cx="180" cy="248" r="40" />
+            <circle cx="262" cy="228" r="44" />
+            <circle cx="345" cy="212" r="46" />
+            <circle cx="428" cy="180" r="54" />
+            <circle cx="505" cy="118" r="66" />
+            <circle cx="548" cy="62" r="58" />
+            <circle cx="500" cy="252" r="90" />
+          </g>
+        </svg>
+        <svg className="dn-cloud dn-cloud-3" viewBox="0 0 530 243" aria-hidden="true">
+          <g fill="var(--cloud-3)">
+            <circle cx="118" cy="268" r="42" />
+            <circle cx="200" cy="254" r="42" />
+            <circle cx="285" cy="246" r="44" />
+            <circle cx="370" cy="238" r="46" />
+            <circle cx="452" cy="208" r="52" />
+            <circle cx="530" cy="150" r="66" />
+            <circle cx="510" cy="262" r="85" />
+          </g>
+        </svg>
       </span>
     </button>
   );
