@@ -1,9 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { GitFork, Home, ListTree, Lightbulb } from 'lucide-react';
+import { Home, ListTree, Lightbulb } from 'lucide-react';
 import { useAtlas } from '../../context/AtlasContext';
 import { ViewMode } from '../../types/atlas';
 import { DayNightToggle } from './DayNightToggle';
+import shorouLogo from '../../assets/shorou-logo.png';
 
 export const Header: React.FC = () => {
   const {
@@ -24,11 +25,15 @@ export const Header: React.FC = () => {
         <button
           type="button"
           onClick={() => setViewMode('home')}
-          className="flex items-center gap-2.5 text-slate-800 dark:text-slate-100 hover:opacity-85 transition-opacity cursor-pointer group"
+          className="flex items-center gap-3 text-slate-800 dark:text-slate-100 hover:opacity-90 transition-opacity cursor-pointer group"
           title="بازگشت به صفحه خانه"
         >
-          <span className="w-8 h-8 rounded-lg bg-emerald-500/10 dark:bg-emerald-400/15 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition-transform group-hover:scale-105">
-            <GitFork size={17} />
+          <span className="inline-flex items-center justify-center rounded-xl transition-transform group-hover:scale-105 dark:bg-white/95 dark:px-2 dark:py-0.5 dark:shadow-xs">
+            <img
+              src={shorouLogo}
+              alt="لوگوی شتابدهنده شروع"
+              className="h-9 sm:h-10 w-auto object-contain"
+            />
           </span>
           <span className="font-bold text-sm sm:text-lg tracking-tight whitespace-nowrap">
             درخت فرصت‌های فناورانه

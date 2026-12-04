@@ -1,13 +1,5 @@
 import React from 'react';
 import {
-  Sprout,
-  Cpu,
-  Pickaxe,
-  Building2,
-  Droplets,
-  Truck,
-  Flame,
-  Settings,
   FlaskConical,
   Dna,
   Leaf,
@@ -20,16 +12,29 @@ import {
   Folder,
   LucideIcon,
 } from 'lucide-react';
+import {
+  MacroFoodSecurityIcon,
+  MacroDigitalAIIcon,
+  MacroMiningIcon,
+  MacroConstructionIcon,
+  MacroOilGasIcon,
+  MacroTransportIcon,
+  MacroSteelIcon,
+  MacroOtherTechIcon,
+} from './MacroDuotoneIcons';
+
+const MACRO_DUOTONE_MAP: Record<string, React.FC<React.SVGProps<SVGSVGElement>>> = {
+  Sprout: MacroFoodSecurityIcon,
+  Cpu: MacroDigitalAIIcon,
+  Pickaxe: MacroMiningIcon,
+  Building2: MacroConstructionIcon,
+  Droplets: MacroOilGasIcon,
+  Truck: MacroTransportIcon,
+  Flame: MacroSteelIcon,
+  Settings: MacroOtherTechIcon,
+};
 
 const ICON_MAP: Record<string, LucideIcon> = {
-  Sprout,
-  Cpu,
-  Pickaxe,
-  Building2,
-  Droplets,
-  Truck,
-  Flame,
-  Settings,
   FlaskConical,
   Dna,
   Leaf,
@@ -53,6 +58,18 @@ export const Icon: React.FC<IconProps> = ({ name, size = 16, className = '', ...
     .split('-')
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join('');
+
+  const DuotoneComponent = MACRO_DUOTONE_MAP[pascalName] || MACRO_DUOTONE_MAP[name];
+  if (DuotoneComponent) {
+    return (
+      <DuotoneComponent
+        width={size}
+        height={size}
+        className={className}
+        {...props}
+      />
+    );
+  }
 
   const Component = ICON_MAP[pascalName] || ICON_MAP[name] || Folder;
 
